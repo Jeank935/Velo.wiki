@@ -68,9 +68,11 @@ Marco arquitectural: modelo 4+1 de Kruchten, ISO/IEC/IEEE 42010:2022 y Ulrich Bu
 ---
 
 ## 3. OBJETIVOS Y RESTRICCIONES ARQUITECTÓNICAS
-Diseñar e implementar una aplicación de analítica geográfica comercial y operativa que permita visualizar, consultar y analizar mediante mapas interactivos la información disponible en Odoo y otras fuentes, facilitando la identificación de patrones territoriales, concentración de distribuidores y clientes, presencia de competidores, cobertura comercial y oportunidades de crecimiento.
+Actualmente, la empresa Lojagas cuenta con un ecosistema transaccional basado en Odoo ERP que consolida ventas, distribuidores y clientes; sin embargo, carece de visualización geoespacial, lo que impide correlacionar los patrones de venta con la ubicación física real y la presencia de la competencia.
 
-La empresa cuenta con un ecosistema transaccional basado en Odoo ERP que consolida información de clientes, distribuidores, pedidos, catálogo y ventas. Sin embargo, la carencia de visualización geoespacial impide correlacionar patrones de venta con ubicación física, densidad poblacional y competencia. El presente sistema desacopla la carga analítica y geoespacial del core transaccional de Odoo, proveyendo un motor de agregación geográfica, pipelines de geocodificación y tableros analíticos interactivos.
+El reto a solucionar: Lojagas necesita un Sistema de Analítica Geográfica Comercial y Operativa que permita visualizar, consultar y analizar el territorio mediante el uso de mapas interactivos y capas vectoriales alimentadas por la información de Odoo y fuentes externas. Esto con el objetivo de solucionar el problema estratégico, facilitando a la gerencia la identificación de patrones territoriales, vacíos comerciales y oportunidades de expansión.
+
+Restricciones arquitectónicas: Se debe tener en cuenta la restricción crítica de que el nuevo sistema no debe afectar el rendimiento del ERP actual. Por lo tanto, la arquitectura debe desacoplar por completo la carga analítica y el procesamiento geoespacial del core transaccional de Odoo, utilizando un motor de agregación geográfica independiente y sincronización asíncrona de datos.
 
 ---
 
