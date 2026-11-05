@@ -4,11 +4,11 @@
 
 | Actor | Tipo | Responsabilidad principal |
 |---|---|---|
-| Gerente Comercial / General | Humano (Primario) | Toma de decisiones estratégicas de expansión, inversión en canales y análisis macro de cobertura. |
-| Jefe de Ventas / Distribución | Humano (Primario) | Supervisión territorial de distribuidores, detección de vacíos comerciales y asignación de carteras. |
-| Analista de BI / GIS | Humano (Secundario) | Gestión de capas geográficas, auditoría de geocodificación y registro de inteligencia competitiva. |
-| Servicio Odoo ERP | Sistema Externo | Proveedor canónico de entidades comerciales (partners, orders, products, invoices) vía RPC/API. |
-| Servicio de Geocodificación / MapTiles | Sistema Externo | Proveedor de tiles cartográficos y APIs de geolocalización (Nominatim/OSM/Mapbox). |
+| Gerente Comercial / General | Primario | Toma de decisiones estratégicas de expansión, inversión en canales y análisis macro de cobertura. |
+| Jefe de Ventas / Distribución | Primario | Supervisión territorial de distribuidores, detección de vacíos comerciales y asignación de carteras. |
+| Analista de BI | Primario | Gestión de capas geográficas, auditoría de geocodificación y registro de inteligencia competitiva. |
+| Servicio Odoo ERP | Secundario | Proveedor canónico de entidades comerciales (partners, orders, products, invoices) vía RPC/API. |
+| Servicio de Geocodificación | Secundario | Proveedor de tiles cartográficos y APIs de geolocalización (Nominatim/OSM/Mapbox). |
 
 ## 4.2. Especificación de casos de uso
 
