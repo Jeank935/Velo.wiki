@@ -4,36 +4,31 @@
 
 | Actor | Tipo | Responsabilidad principal |
 |---|---|---|
-| Gerente Comercial / General | Primario | Toma de decisiones estratégicas de expansión, inversión en canales y análisis macro de cobertura. |
-| Jefe de Ventas / Distribución | Primario | Supervisión territorial de distribuidores, detección de vacíos comerciales y asignación de carteras. |
-| Analista de BI / GIS | Primario | Gestión de capas geográficas, auditoría de geocodificación y registro de inteligencia competitiva. |
+| Gerente Comercial / General | Humano (Primario) | Toma de decisiones estratégicas de expansión, inversión en canales y análisis macro de cobertura. |
+| Jefe de Ventas / Distribución | Humano (Primario) | Supervisión territorial de distribuidores, detección de vacíos comerciales y asignación de carteras. |
+| Analista de BI / GIS | Humano (Secundario) | Gestión de capas geográficas, auditoría de geocodificación y registro de inteligencia competitiva. |
 | Servicio Odoo ERP | Sistema Externo | Proveedor canónico de entidades comerciales (partners, orders, products, invoices) vía RPC/API. |
 | Servicio de Geocodificación / MapTiles | Sistema Externo | Proveedor de tiles cartográficos y APIs de geolocalización (Nominatim/OSM/Mapbox). |
 
 ## 4.2. Especificación de casos de uso
 
-### Módulo 4: Integración y Calidad de Datos
+### Módulo 1: Integración y Calidad de Datos
 
-```
-====================
-====================
-= = = = IMAGEN = = = = 
-====================
-====================
-```
+<img width="1360" height="942" alt="Módulo 1 Integración y Calidad de Datos drawio" src="https://github.com/user-attachments/assets/c5e8805a-90b5-4133-a935-3fc3a5b08857" />
 
 
-#### CU-4.1 Integrar con Odoo
 
-**Etapa de valor** 4.1 Integración con Odoo  
+#### CU-1.1 Integrar con Odoo
+
+**Etapa de valor** 1.1 Integración con Odoo  
 **Actores involucrados** Administrador del Sistema, Odoo (ERP) («sistema externo»)  
 **Prioridad** Crítica  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-4.1.1: Consumir clientes, distribuidores, ventas y productos | • CU-4.1.3: Configurar sincronización controlada o en tiempo real |
-| • CU-4.1.2: Usar Odoo como fuente principal de datos |  |
-| • CU-4.1.4: Evitar duplicación de datos |  |
+| • CU-1.1.1: Consumir clientes, distribuidores, ventas y productos | • CU-1.1.3: Configurar sincronización controlada o en tiempo real |
+| • CU-1.1.2: Usar Odoo como fuente principal de datos |  |
+| • CU-1.1.4: Evitar duplicación de datos |  |
 
 
 ##### Descripción del flujo
@@ -45,17 +40,17 @@
 5. El **Administrador del Sistema** extiende la acción configurando la *sincronización controlada o en tiempo real* en el **Módulo de Integración y Calidad de Datos**. `configurarSincronizacion()`
 6. El **Módulo de Integración y Calidad de Datos** aplica la configuración y confirma la sincronización establecida al **Administrador del Sistema**.
 
-#### CU-4.2 Gestionar Datos Geográficos
+#### CU-1.2 Gestionar Datos Geográficos
 
-**Etapa de valor** 4.2 Gestión de Datos Geográficos  
+**Etapa de valor** 1.2 Gestión de Datos Geográficos  
 **Actores involucrados** Administrador del Sistema, Servicio de Geocodificación / Mapas («sistema externo»), Fuente de Datos de Competidores («sistema externo»)  
 **Prioridad** Crítica  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-4.2.1: Geocodificar direcciones | • CU-4.2.4: Incorporar datos de competidores |
-| • CU-4.2.2: Asociar provincia, cantón y zona |  |
-| • CU-4.2.3: Cargar límites territoriales |  |
+| • CU-1.2.1: Geocodificar direcciones | • CU-1.2.4: Incorporar datos de competidores |
+| • CU-1.2.2: Asociar provincia, cantón y zona |  |
+| • CU-1.2.3: Cargar límites territoriales |  |
 
 
 ##### Descripción del flujo
@@ -68,17 +63,17 @@
 6. El **Motor GIS** solicita la información a la **Fuente de Datos de Competidores**.
 7. La **Fuente de Datos de Competidores** entrega los datos al **Motor GIS** completando el mapa para el **Administrador del Sistema**.
 
-#### CU-4.3 Gestionar Calidad de Datos
+#### CU-1.3 Gestionar Calidad de Datos
 
-**Etapa de valor** 4.3 Calidad de Datos  
+**Etapa de valor** 1.3 Calidad de Datos  
 **Actores involucrados** Administrador del Sistema, Analista Comercial  
 **Prioridad** Alta  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-4.3.1: Detectar direcciones sin ubicar | • CU-4.3.3: Mantener datos actualizados |
-| • CU-4.3.2: Validar ubicaciones |  |
-| • CU-4.3.4: Conservar integridad de la información |  |
+| • CU-1.3.1: Detectar direcciones sin ubicar | • CU-1.3.3: Mantener datos actualizados |
+| • CU-1.3.2: Validar ubicaciones |  |
+| • CU-1.3.4: Conservar integridad de la información |  |
 
 
 ##### Descripción del flujo
@@ -90,29 +85,22 @@
 5. El **Administrador del Sistema o Analista Comercial** extiende el flujo solicitando *mantener los datos actualizados* al **Módulo de Integración y Calidad de Datos**. `mantenerDatosActualizados()`
 6. El **Módulo de Integración y Calidad de Datos** programa la actualización de los datos y confirma al **Administrador del Sistema o Analista Comercial** que la información está al día.
 
+### Módulo 2: Gestión de Información Comercial
 
-### Módulo 3: Gestión de Información Comercial
-
-```
-====================
-====================
-= = = = IMAGEN = = = = 
-====================
-====================
-```
+<img width="1157" height="942" alt="m2_Gestión de Información Comercial drawio (1)" src="https://github.com/user-attachments/assets/f328c1fc-3fc2-4463-8863-bc84bb42433c" />
 
 
-#### CU-3.1 Analizar Ventas
+#### CU-2.1 Analizar Ventas
 
-**Etapa de valor** 3.1 Análisis de Ventas  
+**Etapa de valor** 2.1 Análisis de Ventas  
 **Actores involucrados** Analista Comercial, Jefe Comercial  
 **Prioridad** Alta  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-3.1.1: Consultar ventas por territorio | • CU-3.1.2: Consultar ventas por producto |
-|  | • CU-3.1.3: Consultar ventas por período |
-|  | • CU-3.1.4: Generar ranking geográfico de ventas |
+| • CU-2.1.1: Consultar ventas por territorio | • CU-2.1.2: Consultar ventas por producto |
+|  | • CU-2.1.3: Consultar ventas por período |
+|  | • CU-2.1.4: Generar ranking geográfico de ventas |
 
 
 ##### Descripción del flujo
@@ -124,17 +112,17 @@
 5. El **Analista Comercial o Jefe Comercial** extiende la consulta solicitando *generar el ranking geográfico de ventas* al **Tablero Analítico**. `generarRankingGeograficoVentas()`
 6. El **Tablero Analítico** ordena las ventas por territorio y presenta el ranking geográfico al  **Analista Comercial o Jefe Comercial**.
 
-#### CU-3.2 Analizar Clientes
+#### CU-2.2 Analizar Clientes
 
-**Etapa de valor** 3.2 Análisis de Clientes  
+**Etapa de valor** 2.2 Análisis de Clientes  
 **Actores involucrados** Analista Comercial, Jefe Comercial  
 **Prioridad** Alta  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-3.2.1: Consultar clientes por tipo y territorio | • CU-3.2.2: Consultar consumo por zona |
-|  | • CU-3.2.3: Analizar concentración de clientes |
-|  | • CU-3.2.4: Identificar productos más consumidos por zona |
+| • CU-2.2.1: Consultar clientes por tipo y territorio | • CU-2.2.2: Consultar consumo por zona |
+|  | • CU-2.2.3: Analizar concentración de clientes |
+|  | • CU-2.2.4: Identificar productos más consumidos por zona |
 
 
 ##### Descripción del flujo
@@ -146,16 +134,16 @@
 5. El **Analista Comercial o Jefe Comercial** extiende la consulta solicitando *identificar los productos más consumidos por zona* al **Tablero Analítico**. `identificarProductoMasConsumidoPorZona()`
 6. El **Tablero Analítico** cruza el consumo por zona y presenta los productos más consumidos al **Analista Comercial o Jefe Comercial**.
 
-#### CU-3.3 Analizar Distribuidores
+#### CU-2.3 Analizar Distribuidores
 
-**Etapa de valor** 3.3 Análisis de Distribuidores  
+**Etapa de valor** 2.3 Análisis de Distribuidores  
 **Actores involucrados** Analista Comercial, Jefe Comercial  
 **Prioridad** Alta  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-3.3.1: Consultar distribuidores por territorio | • CU-3.3.3: Consultar ventas por distribuidor |
-| • CU-3.3.2: Consultar cobertura por distribuidor | • CU-3.3.4: Identificar zonas atendidas por distribuidor |
+| • CU-2.3.1: Consultar distribuidores por territorio | • CU-2.3.3: Consultar ventas por distribuidor |
+| • CU-2.3.2: Consultar cobertura por distribuidor | • CU-2.3.4: Identificar zonas atendidas por distribuidor |
 
 
 ##### Descripción del flujo
@@ -166,29 +154,22 @@
 4. El **Analista Comercial o Jefe Comercial** extiende la acción solicitando visualizar las *ventas por distribuidor* al **Tablero Analítico**. `consultarVentaPorDistribuidor()`
 5. El **Tablero Analítico** extiende el análisis cruzando los datos para *identificar las zonas atendidas por distribuidor* y mostrándoselas al **Analista Comercial o Jefe Comercial**. `identificarZonaAtendidaPorDistribuidor()`
 
+### Módulo 3: Analítica Geoespacial
 
-### Módulo 2: Analítica Geoespacial
-
-```
-====================
-====================
-= = = = IMAGEN = = = = 
-====================
-====================
-```
+<img width="1218" height="942" alt="Módulo 3 Analítica Geoespacial" src="https://github.com/user-attachments/assets/b7101125-4c04-495b-8e9f-f48455375381" />
 
 
-#### CU-2.1 Visualizar Información Geográfica
+#### CU-3.1 Visualizar Información Geográfica
 
-**Etapa de valor** 2.1 Visualización Geográfica  
+**Etapa de valor** 3.1 Visualización Geográfica  
 **Actores involucrados** Analista Comercial, Jefe Comercial, Gerente General, Servicio de Geocodificación / Mapas («sistema externo»)  
 **Prioridad** Alta  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-2.1.1: Mostrar mapas interactivos | • CU-2.1.2: Activar / desactivar capas |
-|  | • CU-2.1.3: Mostrar mapas de calor |
-|  | • CU-2.1.4: Agrupar puntos (clusters) |
+| • CU-3.1.1: Mostrar mapas interactivos | • CU-3.1.2: Activar / desactivar capas |
+|  | • CU-3.1.3: Mostrar mapas de calor |
+|  | • CU-3.1.4: Agrupar puntos (clusters) |
 
 
 ##### Descripción del flujo
@@ -199,16 +180,16 @@
 4. El **Analista Comercial, Jefe Comercial o Gerente General** extiende la acción solicitando ver los *mapas de calor* al **Módulo de Analítica Geoespacial**. `mostrarMapasDeCalor()`
 5. El **Módulo de Analítica Geoespacial** extiende la vista renderizando los mapas de calor y aplicando el *agrupamiento de puntos (clusters)*, y los muestra al **Analista Comercial, Jefe Comercial o Gerente General**. `agruparPuntosClusters()`
 
-#### CU-2.2 Realizar Análisis Espacial
+#### CU-3.2 Realizar Análisis Espacial
 
-**Etapa de valor** 2.2 Análisis Espacial  
+**Etapa de valor** 3.2 Análisis Espacial  
 **Actores involucrados** Analista Comercial, Jefe Comercial  
 **Prioridad** Alta  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-2.2.1: Calcular densidad territorial | • CU-2.2.3: Determinar áreas de influencia por distribuidor |
-| • CU-2.2.2: Identificar zonas de baja cobertura | • CU-2.2.4: Cruzar ubicación con variables comerciales |
+| • CU-3.2.1: Calcular densidad territorial | • CU-3.2.3: Determinar áreas de influencia por distribuidor |
+| • CU-3.2.2: Identificar zonas de baja cobertura | • CU-3.2.4: Cruzar ubicación con variables comerciales |
 
 
 ##### Descripción del flujo
@@ -219,16 +200,16 @@
 4. El **Analista Comercial o Jefe Comercial** extiende el análisis solicitando *determinar las áreas de influencia por distribuidor* al **Motor GIS**. `determinarAreasDeInfluencia()`
 5. El **Motor GIS** extiende el análisis realizando el *cruce de ubicación con variables comerciales* y entrega el reporte final al **Analista Comercial o Jefe Comercial**. `cruzarUbicacionConVariables()`
 
-#### CU-2.3 Explorar Datos en el Mapa
+#### CU-3.3 Explorar Datos en el Mapa
 
-**Etapa de valor** 2.3 Exploración de Datos  
+**Etapa de valor** 3.3 Exploración de Datos  
 **Actores involucrados** Analista Comercial, Jefe Comercial, Gerente General  
 **Prioridad** Media  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-2.3.1: Navegar dinámicamente por el mapa | • CU-2.3.3: Consultar información por ubicación |
-| • CU-2.3.2: Aplicar zoom y ver detalle territorial | • CU-2.3.4: Mostrar información al seleccionar un punto |
+| • CU-3.3.1: Navegar dinámicamente por el mapa | • CU-3.3.3: Consultar información por ubicación |
+| • CU-3.3.2: Aplicar zoom y ver detalle territorial | • CU-3.3.4: Mostrar información al seleccionar un punto |
 
 
 ##### Descripción del flujo
@@ -239,30 +220,21 @@
 4. El **Analista Comercial, Jefe Comercial o Gerente General** extiende la interacción realizando una *consulta por ubicación* en el **Visor Cartográfico**. `consultarPorUbicacion()`
 5. El **Visor Cartográfico** extiende la interacción desplegando la *información al seleccionar un punto* y la presenta al **Analista Comercial, Jefe Comercial o Gerente General**. `mostrarInformacionPunto()`
 
+### Módulo 4: Inteligencia Comercial Territorial
+
+<img width="1219" height="942" alt="Módulo 4 Inteligencia Comercial Territorial" src="https://github.com/user-attachments/assets/ea50e22d-9b44-49ba-adf8-6472828faca2" />
 
 
+#### CU-4.1 Gestionar Cobertura Comercial
 
-### Módulo 1: Inteligencia Comercial Territorial
-
-```
-====================
-====================
-= = = = IMAGEN = = = = 
-====================
-====================
-```
-
-
-#### CU-1.1 Gestionar Cobertura Comercial
-
-**Etapa de valor** 1.1 Gestión de Cobertura Comercial  
+**Etapa de valor** 4.1 Gestión de Cobertura Comercial  
 **Actores involucrados** Jefe Comercial, Analista Comercial  
 **Prioridad** Alta  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-1.1.1: Georreferenciar clientes y distribuidores | • CU-1.1.3: Identificar zonas sin atención |
-| • CU-1.1.2: Visualizar cobertura comercial propia | • CU-1.1.4: Ver clientes atendidos por zona |
+| • CU-4.1.1: Georreferenciar clientes y distribuidores | • CU-4.1.3: Identificar zonas sin atención |
+| • CU-4.1.2: Visualizar cobertura comercial propia | • CU-4.1.4: Ver clientes atendidos por zona |
 
 
 ##### Descripción del flujo
@@ -273,17 +245,17 @@
 4. El **Jefe Comercial o Analista Comercial** extiende el flujo solicitando *identificar zonas sin atención* al **Motor GIS**. `identificarZonasSinAtencion()`
 5. El **Motor GIS** extiende el flujo filtrando los datos para *ver clientes atendidos por zona* y presentándolos al **Jefe Comercial o Analista Comercial**. `verClientesAtendidosPorZona()`
 
-#### CU-1.2 Analizar Concentración
+#### CU-4.2 Analizar Concentración
 
-**Etapa de valor** 1.2 Análisis de Concentración  
+**Etapa de valor** 4.2 Análisis de Concentración  
 **Actores involucrados** Jefe Comercial, Analista Comercial  
 **Prioridad** Alta  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-1.2.1: Generar mapa de calor de clientes | • CU-1.2.4: Identificar zonas de alta concentración |
-| • CU-1.2.2: Generar mapa de calor de distribuidores |  |
-| • CU-1.2.3: Generar mapa de calor de competidores |  |
+| • CU-4.2.1: Generar mapa de calor de clientes | • CU-4.2.4: Identificar zonas de alta concentración |
+| • CU-4.2.2: Generar mapa de calor de distribuidores |  |
+| • CU-4.2.3: Generar mapa de calor de competidores |  |
 
 
 ##### Descripción del flujo
@@ -295,16 +267,16 @@
 5. El **Jefe Comercial o Analista Comercial** extiende la acción solicitando *identificar zonas de alta concentración* al **Motor GIS**. `identificarZonasDeAltaConcentracion()`
 6. El **Motor GIS** procesa la concentración territorial y presenta las zonas de alta concentración al **Jefe Comercial o Analista Comercial**.
 
-#### CU-1.3 Realizar Análisis Competitivo
+#### CU-4.3 Realizar Análisis Competitivo
 
-**Etapa de valor** 1.3 Análisis Competitivo  
+**Etapa de valor** 4.3 Análisis Competitivo  
 **Actores involucrados** Jefe Comercial, Analista Comercial, Fuente de Datos de Competidores («sistema externo»)  
 **Prioridad** Media  
 
 | Subcasos incluidos «include» | Subcasos extendidos «extend» |
 |---|---|
-| • CU-1.3.1: Registrar y georreferenciar competidores | • CU-1.3.3: Identificar zonas en disputa |
-| • CU-1.3.2: Comparar presencia propia vs. competencia |  |
+| • CU-4.3.1: Registrar y georreferenciar competidores | • CU-4.3.3: Identificar zonas en disputa |
+| • CU-4.3.2: Comparar presencia propia vs. competencia |  |
 
 
 ##### Descripción del flujo
@@ -316,18 +288,9 @@
 5. El **Jefe Comercial o Analista Comercial** extiende el análisis solicitando *identificar zonas en disputa* al **Motor GIS**. `identificarZonasEnDisputa()`
 6. El **Motor GIS** procesa las intersecciones territoriales y entrega el resultado final al **Jefe Comercial o Analista Comercial**.
 
-
-
-
 ### Módulo 5: Soporte a la Toma de Decisiones
 
-```
-====================
-====================
-= = = = IMAGEN = = = = 
-====================
-====================
-```
+<img width="1167" height="942" alt="modulo_5_casos_de_uso drawio (1)" src="https://github.com/user-attachments/assets/0a3c9710-9667-4b4e-b9f3-b70aca0c5656" />
 
 
 #### CU-5.1 Consultar Indicadores Geográficos
@@ -396,13 +359,7 @@
 
 ### Módulo 6: Consulta y comunicación comercial
 
-```
-====================
-====================
-= = = = IMAGEN = = = = 
-====================
-====================
-```
+<img width="1271" height="942" alt="Módulo 6 Consulta y comunicación comercial" src="https://github.com/user-attachments/assets/02f74fe4-a309-4b7a-b348-f7792306f542" />
 
 
 #### CU-6.1 Aplicar Filtros Dinámicos
@@ -420,8 +377,8 @@
 
 ##### Descripción del flujo
 
-1. El **Analista Comercial, Jefe Comercial o Gerente General** solicita aplicar filtros dinámicos al **Módulo de Experiencia del Usuario**. `aplicarFiltrosDinamicos()`
-2. El **Módulo de Experiencia del Usuario** incluye *filtrar por provincia y cantón* delegando la actualización de la interfaz al **Visor Cartográfico**. `filtrarPorProvinciaYCanton()`
+1. El **Analista Comercial, Jefe Comercial o Gerente General** solicita aplicar filtros dinámicos al **Módulo de Consulta y comunicación comercial**. `aplicarFiltrosDinamicos()`
+2. El **Módulo de Consulta y comunicación comercial** incluye *filtrar por provincia y cantón* delegando la actualización de la interfaz al **Visor Cartográfico**. `filtrarPorProvinciaYCanton()`
 3. El **Analista Comercial, Jefe Comercial o Gerente General** extiende la acción *filtrando por zona* directamente en el **Visor Cartográfico**. `filtrarPorZona()`
 4. El **Visor Cartográfico** extiende la acción procesando la vista y *filtrando por producto y distribuidor*, y la presenta al **Analista Comercial, Jefe Comercial o Gerente General**. `filtrarPorProductoYDistribuidor()`
 5. El **Visor Cartográfico** extiende la acción segmentando los datos *por período y tipo de cliente* y entregando los resultados finales al **Analista Comercial, Jefe Comercial o Gerente General**. `filtrarPorPeriodoYTipoDeCliente()`
@@ -440,8 +397,8 @@
 
 ##### Descripción del flujo
 
-1. El **Gerente General o Jefe Comercial** solicita visualizar la información ejecutiva al **Módulo de Experiencia del Usuario**. `visualizarInformacionEjecutiva()`
-2. El **Módulo de Experiencia del Usuario** incluye *desplegar los tableros interactivos* solicitando el renderizado al **Tablero Analítico**. `consultarTablerosInteractivos()`
+1. El **Gerente General o Jefe Comercial** solicita visualizar la información ejecutiva al **Módulo de Consulta y comunicación comercial**. `visualizarInformacionEjecutiva()`
+2. El **Módulo de Consulta y comunicación comercial** incluye *desplegar los tableros interactivos* solicitando el renderizado al **Tablero Analítico**. `consultarTablerosInteractivos()`
 3. El **Tablero Analítico** incluye proyectar *mapas claros para usuarios no técnicos* mostrándolos al **Gerente General o Jefe Comercial**. `visualizarMapasClarosUsuariosNoTecnicos()`
 4. El **Gerente General o Jefe Comercial** extiende la consulta solicitando los *resúmenes por zona* al **Tablero Analítico**. `consultarResumenesPorZona()`
 5. El **Tablero Analítico** extiende el flujo presentando los resúmenes por zona y brindando *apoyo a decisiones estratégicas y operativas* al **Gerente General o Jefe Comercial**. `apoyarDecisionesEstrategicasYOperativas()`
@@ -461,10 +418,10 @@
 
 ##### Descripción del flujo
 
-1. El **Administrador del Sistema** solicita gestionar los perfiles de usuario al **Módulo de Experiencia del Usuario**. `gestionarPerfilesUsuario()`
-2. El **Módulo de Experiencia del Usuario** delega la gestión de permisos en el **Gestor de Accesos (IAM)**.
+1. El **Administrador del Sistema** solicita gestionar los perfiles de usuario al **Módulo de Consulta y comunicación comercial**. `gestionarPerfilesUsuario()`
+2. El **Módulo de Consulta y comunicación comercial** delega la gestión de permisos en el **Gestor de Accesos (IAM)**.
 3. El **Gestor de Accesos (IAM)** incluye configurar la *vista para gerencia* otorgando los privilegios globales correspondientes al **Gerente General**. `habilitarVistaParaGerencia()`
 4. El **Gestor de Accesos (IAM)** incluye limitar la *vista para jefaturas comerciales* configurando el alcance territorial del **Jefe Comercial** en el **Visor Cartográfico**. `habilitarVistaParaJefaturasComerciales()`
 5. El **Gestor de Accesos (IAM)** incluye aplicar el *acceso según el rol* y confirma los permisos al **Administrador del Sistema**. `controlarAccesoSegunRol()`
-6. El **Administrador del Sistema** extiende la configuración habilitando una *consulta ágil sin conocimientos técnicos* en el **Módulo de Experiencia del Usuario**. `permitirConsultaAgilSinConocimientosTecnicos()`
-7. El **Módulo de Experiencia del Usuario** habilita la consulta ágil para el **Gerente General**, el **Jefe Comercial** y el **Analista Comercial**.
+6. El **Administrador del Sistema** extiende la configuración habilitando una *consulta ágil sin conocimientos técnicos* en el **Módulo de Consulta y comunicación comercial**. `permitirConsultaAgilSinConocimientosTecnicos()`
+7. El **Módulo de Consulta y comunicación comercial** habilita la consulta ágil para el **Gerente General**, el **Jefe Comercial** y el **Analista Comercial**.
