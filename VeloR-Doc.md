@@ -420,7 +420,7 @@ Restricciones arquitectónicas: Se debe tener en cuenta la restricción crítica
 *(Descripción general de la vista lógica)*
 
 ### 6.2. Diagrama de clases
-*(Insertar diagrama UML aquí)*
+<img width="1020" height="736" alt="image" src="https://github.com/user-attachments/assets/4dbf3ca6-65ec-46f1-a479-58090dff6ca7" />
 
 ### 6.3. Diccionario de clases
 
