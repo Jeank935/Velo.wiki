@@ -77,7 +77,6 @@ Restricciones arquitectónicas: Se debe tener en cuenta la restricción crítica
 ---
 
 ## 4. VISTA DE CASOS DE USO
-
 ### 4.1. Catálogo de actores
 | Actor | Tipo | Responsabilidad Principal |
 | :--- | :--- | :--- |
@@ -89,7 +88,7 @@ Restricciones arquitectónicas: Se debe tener en cuenta la restricción crítica
 
 ### 4.2. Especificación de casos de uso
 
-*(Insertar diagrama UML del Módulo 1 aquí)*
+<img width="830" height="560" alt="image" src="https://github.com/user-attachments/assets/b4c89665-9c0d-499b-9d83-d457366c625e" />
 
 #### Módulo 1: Inteligencia Comercial Territorial
 
@@ -143,7 +142,7 @@ Restricciones arquitectónicas: Se debe tener en cuenta la restricción crítica
 5. El Jefe Comercial o Analista Comercial extiende el análisis solicitando identificar zonas en disputa al Motor GIS. `identificarZonasEnDisputa()`
 6. El Motor GIS procesa las intersecciones territoriales y entrega el resultado final al Jefe Comercial o Analista Comercial.
 
-*(Insertar diagrama UML del Módulo 2 aquí)*
+<img width="830" height="520" alt="image" src="https://github.com/user-attachments/assets/12253ca6-9f0f-40ec-ae63-471dabef7e49" />
 
 #### Módulo 2: Analítica Geoespacial
 
@@ -195,7 +194,7 @@ Restricciones arquitectónicas: Se debe tener en cuenta la restricción crítica
 4. El Analista Comercial, Jefe Comercial o Gerente General extiende la interacción realizando una consulta por ubicación en el Visor Cartográfico. `consultarPorUbicacion()`
 5. El Visor Cartográfico extiende la interacción desplegando la información al seleccionar un punto y la presenta al Analista Comercial, Jefe Comercial o Gerente General. `mostrarInformacionPunto()`
 
-*(Insertar diagrama UML del Módulo 3 aquí)*
+<img width="830" height="520" alt="image" src="https://github.com/user-attachments/assets/6b5dbce9-6d59-4ae1-b042-8bcde47ee7b6" />
 
 #### Módulo 3: Gestión de Información Comercial
 
@@ -249,7 +248,7 @@ Restricciones arquitectónicas: Se debe tener en cuenta la restricción crítica
 4. El Analista Comercial o Jefe Comercial extiende la acción solicitando visualizar las ventas por distribuidor al Tablero Analítico. `consultarVentaPorDistribuidor()`
 5. El Tablero Analítico extiende el análisis cruzando los datos para identificar las zonas atendidas por distribuidor y mostrándoselas al Analista Comercial o Jefe Comercial. `identificarZonaAtendidaPorDistribuidor()`
 
-*(Insertar diagrama UML del Módulo 4 aquí)*
+<img width="830" height="520" alt="image" src="https://github.com/user-attachments/assets/02b81925-bd3b-4129-8509-2813f1b67b9b" />
 
 #### Módulo 4: Integración y Calidad de Datos
 
@@ -305,7 +304,7 @@ Restricciones arquitectónicas: Se debe tener en cuenta la restricción crítica
 5. El Administrador del Sistema o Analista Comercial extiende el flujo solicitando mantener los datos actualizados al Módulo de Integración y Calidad de Datos. `mantenerDatosActualizados()`
 6. El Módulo de Integración y Calidad de Datos programa la actualización de los datos y confirma al Administrador del Sistema o Analista Comercial que la información está al día.
 
-*(Insertar diagrama UML del Módulo 5 aquí)*
+<img width="830" height="520" alt="image" src="https://github.com/user-attachments/assets/71a9adad-1cb1-46e2-b28a-791ddb7c8d42" />
 
 #### Módulo 5: Soporte a la Toma de Decisiones
 
@@ -359,7 +358,7 @@ Restricciones arquitectónicas: Se debe tener en cuenta la restricción crítica
 4. El Gerente General o Jefe Comercial extiende la evaluación solicitando identificar las brechas de cobertura al Tablero Analítico. `identificarBrechasDeCobertura()`
 5. El Tablero Analítico procesa las diferencias de cobertura y presenta las brechas identificadas al Gerente General o Jefe Comercial.
 
-*(Insertar diagrama UML del Módulo 6 aquí)*
+<img width="832" height="520" alt="image" src="https://github.com/user-attachments/assets/a81a4155-d576-4a70-93a1-9ca30f6a3fc8" />
 
 #### Módulo 6: Experiencia del Usuario
 
