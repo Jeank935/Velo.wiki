@@ -7,6 +7,9 @@ El presente informe detalla el ciclo de vida, la trazabilidad y la transformaci�
 ## 2. Descripción del Flujo de Datos (Pipeline Arquitectónico)
 El ciclo de vida de los datos se estructura en cinco fases lógicas secuenciales, operando bajo un modelo de procesamiento tipo *Pipeline* (tubería de datos):
 
+<img width="1925" height="398" alt="linaje de datos" src="https://github.com/user-attachments/assets/380ba670-531f-4e8a-977c-e615d91f8824" />
+
+
 ### Fase 1: Orígenes de Datos (Data Sources)
 La arquitectura consume información de tres fuentes heterogéneas:
 *   **Odoo ERP (Core Transaccional):** Actúa como la "Fuente Única de Verdad" (*Single Source of Truth*) para los datos maestros y transaccionales del negocio.
