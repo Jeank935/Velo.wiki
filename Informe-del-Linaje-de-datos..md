@@ -38,3 +38,88 @@ Los datos transformados en conocimiento estratégico son servidos a las interfac
 
 ## 3. Conclusión Arquitectónica
 Este grafo de dependencias y linaje certifica que la solución para Lojagas es **altamente cohesiva y débilmente acoplada**. Odoo queda protegido en la Fase 1, operando puramente como facturador y ERP, mientras que la pesada carga del álgebra espacial (PostGIS, MVT) y de la analítica de negocios (Rankings, KPIs) ocurre en una infraestructura totalmente apartada (Fases 3 y 4), garantizando estabilidad, seguridad y tolerancia a fallos.
+
+## Modelo De Datos
+
+<img width="968" height="436" alt="image" src="https://github.com/user-attachments/assets/3a87ce14-59ab-4df2-8ee7-93d8822533ce" />
+
+
+## Diccionarios de Datos (Relaciones Completas)
+
+Se describe la estructura, tipos de datos, restricciones y las relaciones de cardinalidad de cada tabla del modelo relacional.
+
+### Tabla: Dim_ZonaTerritorial
+
+| Campo | Tipo de Dato | Restricciones | Descripción | Relaciones y Cardinalidad |
+| :--- | :--- | :--- | :--- | :--- |
+| **id_zona** | INT | PK | Identificador único de la zona. | 1 : N con Dim_Cliente (Contiene)<br>1 : N con Dim_Distribuidor (Asigna)<br>1 : N con Dim_Competidor (Evalúa)<br>1 : N con Fact_Ventas (Ubica) |
+| **codigo_zona** | VARCHAR(20) | UNIQUE, NOT NULL | Código administrativo o comercial de la zona. | N/A |
+| **tipo_zona** | VARCHAR(50) | NOT NULL | Clasificación (ej: urbana, rural, prioritaria). | N/A |
+| **geometria_poligono** | GEOMETRY | NOT NULL | Polígono geoespacial en formato PostGIS (SRID: 4326). | N/A |
+| **potencial_mercado** | DECIMAL | NULL | Valor calculado del potencial económico de la zona. | N/A |
+
+### Tabla: Dim_Cliente
+
+| Campo | Tipo de Dato | Restricciones | Descripción | Relaciones y Cardinalidad |
+| :--- | :--- | :--- | :--- | :--- |
+| **id_cliente** | INT | PK | Identificador único del cliente en el motor analítico. | 1 : N con Fact_Ventas (Realiza compras) |
+| **id_odoo_cliente** | INT | UNIQUE, NOT NULL | Identificador de sincronización con Odoo ERP. | N/A |
+| **nombre** | VARCHAR(150) | NOT NULL | Razón social o nombre del cliente. | N/A |
+| **tipo_cliente** | VARCHAR(50) | NULL | Categoría del cliente (ej: B2B, B2C, corporativo). | N/A |
+| **ubicacion_punto** | GEOMETRY | NOT NULL | Coordenada espacial (Punto) de la ubicación física. | N/A |
+| **estado_atencion** | BOOLEAN | NOT NULL | True si es cliente activo, False si es inactivo/huérfano. | N/A |
+| **id_zona** | INT | FK | Llave foránea a Dim_ZonaTerritorial. | N : 1 con Dim_ZonaTerritorial (Pertenece a una Zona) |
+
+### Tabla: Dim_Distribuidor
+
+| Campo | Tipo de Dato | Restricciones | Descripción | Relaciones y Cardinalidad |
+| :--- | :--- | :--- | :--- | :--- |
+| **id_distribuidor** | INT | PK | Identificador único del distribuidor. | 1 : N con Fact_Ventas (Gestiona despachos) |
+| **id_odoo_distribuidor** | INT | UNIQUE, NOT NULL | Identificador de sincronización con Odoo ERP. | N/A |
+| **nombre** | VARCHAR(150) | NOT NULL | Nombre o razón social del socio distribuidor. | N/A |
+| **ubicacion_punto** | GEOMETRY | NOT NULL | Coordenada central de operaciones del distribuidor. | N/A |
+| **capacidad_operativa** | INT | NULL | Cantidad máxima de cilindros/entregas por día. | N/A |
+| **id_zona** | INT | FK | Llave foránea a Dim_ZonaTerritorial (Zona asignada). | N : 1 con Dim_ZonaTerritorial (Asignado a una Zona) |
+
+### Tabla: Dim_Competidor
+
+| Campo | Tipo de Dato | Restricciones | Descripción | Relaciones y Cardinalidad |
+| :--- | :--- | :--- | :--- | :--- |
+| **id_competidor** | INT | PK | Identificador único de la competencia. | N/A |
+| **nombre_comercial** | VARCHAR(150) | NOT NULL | Marca comercial del competidor. | N/A |
+| **ubicacion_punto** | GEOMETRY | NOT NULL | Coordenada de ubicación del punto de venta/bodega competidora. | N/A |
+| **nivel_presencia** | VARCHAR(50) | NULL | Clasificación subjetiva (Alta, Media, Baja). | N/A |
+| **id_zona** | INT | FK | Llave foránea a Dim_ZonaTerritorial. | N : 1 con Dim_ZonaTerritorial (Ubicado en una Zona) |
+
+### Tabla: Dim_Producto
+
+| Campo | Tipo de Dato | Restricciones | Descripción | Relaciones y Cardinalidad |
+| :--- | :--- | :--- | :--- | :--- |
+| **id_producto** | INT | PK | Identificador único del producto. | 1 : N con Fact_Ventas (Incluido en ventas) |
+| **id_odoo_producto** | INT | UNIQUE, NOT NULL | Identificador de sincronización con Odoo ERP. | N/A |
+| **nombre_producto** | VARCHAR(150) | NOT NULL | Nombre del producto (ej: Cilindro 15kg). | N/A |
+| **categoria** | VARCHAR(100) | NULL | Familia o línea comercial del producto. | N/A |
+
+### Tabla: Dim_Tiempo
+
+| Campo | Tipo de Dato | Restricciones | Descripción | Relaciones y Cardinalidad |
+| :--- | :--- | :--- | :--- | :--- |
+| **id_tiempo** | INT | PK | Identificador único de la fecha. | 1 : N con Fact_Ventas (Registra transacciones) |
+| **fecha_completa** | DATE | NOT NULL | Fecha exacta de la transacción. | N/A |
+| **anio** | INT | NULL | Año extraído de la fecha. | N/A |
+| **mes** | INT | NULL | Mes extraído de la fecha. | N/A |
+| **trimestre** | INT | NULL | Trimestre extraído de la fecha. | N/A |
+
+### Tabla: Fact_Ventas
+
+| Campo | Tipo de Dato | Restricciones | Descripción | Relaciones y Cardinalidad |
+| :--- | :--- | :--- | :--- | :--- |
+| **id_venta** | INT | PK | Llave subrogada analítica de la transacción. | N/A |
+| **id_odoo_venta** | INT | UNIQUE, NOT NULL | ID original de la factura/pedido en Odoo. | N/A |
+| **id_cliente** | INT | FK, NOT NULL | Referencia a Dim_Cliente. | N : 1 con Dim_Cliente |
+| **id_distribuidor** | INT | FK, NOT NULL | Referencia a Dim_Distribuidor que despachó. | N : 1 con Dim_Distribuidor |
+| **id_producto** | INT | FK, NOT NULL | Referencia a Dim_Producto. | N : 1 con Dim_Producto |
+| **id_tiempo** | INT | FK, NOT NULL | Referencia a Dim_Tiempo para análisis temporal. | N : 1 con Dim_Tiempo |
+| **id_zona** | INT | FK, NOT NULL | Referencia a Dim_ZonaTerritorial (dónde ocurrió la venta). | N : 1 con Dim_ZonaTerritorial |
+| **monto_total** | DECIMAL(12,2) | NOT NULL | Valor monetario final de la venta. | N/A |
+| **cantidad** | INT | NOT NULL | Volumen de unidades vendidas. | N/A |
