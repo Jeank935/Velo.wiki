@@ -261,3 +261,129 @@ Este diagrama detalla el proceso de depuración, validación manual de coordenad
 <p align="center">
   <img src="https://github.com/user-attachments/assets/ff925aa6-119e-48c7-9489-d318959a714f" alt="CU-4.3 - Gestionar Calidad de Datos" style="max-width: 100%; height: auto;">
 </p>
+
+---
+
+### Módulo 5: Soporte a la Toma de Decisiones
+
+#### CU-5.1: Consultar Indicadores Geográficos
+
+**Descripción del flujo:**  
+Este diagrama modela el cálculo y consolidación de indicadores clave de desempeño (KPIs) territoriales solicitados por el **Gerente General**, **Jefe Comercial** o **Analista Comercial**. A partir de los parámetros enviados desde `TableroEjecutivo`, `ServicioIndicadoresGeograficos` recupera los polígonos seleccionados en `ZonaTerritorial` y coordina con el `AnalizadorEspacial` el cálculo de cobertura y concentración sobre `DatosComerciales`, integrando finalmente los volúmenes de ventas por zona para desplegar el panel ejecutivo.
+
+* **Actor involucrado:** Gerente / Jefe / Analista.
+* **Capa Boundary:** `TableroEjecutivo`.
+* **Capa Control:** `ServicioIndicadoresGeograficos`, `AnalizadorEspacial`.
+* **Capa Entity:** `DatosComerciales`, `ZonaTerritorial`.
+* **Secuencia de ejecución:**
+  1. **Inicio y consulta de territorios (Pasos 1–4):** El actor dispara `consultarIndicadoresGeograficos()`; `TableroEjecutivo` envía los filtros (`consultarIndicadoresGeograficos(parametros)`) a `ServicioIndicadoresGeograficos`, que consulta `ZonaTerritorial` (`consultarTerritoriosSeleccionados()`) y obtiene `territorios`.
+  2. **Cálculo de cobertura y concentración espacial (Pasos 5–12):** El servicio delega secuencialmente al `AnalizadorEspacial` los métodos `calcularIndicadorCobertura(territorios)` y `calcularIndicadorConcentracion(territorios)`, extrayendo `datosCobertura` y `puntosValidos` desde `DatosComerciales`.
+  3. **Agregación de ventas por zona (Pasos 13–16):** El controlador consulta `ventasPorZona` en `DatosComerciales` (`consultarVentasPorZona(territorios)`) y ejecuta internamente `calcularIndicadorVentasPorZona(ventasPorZona)` junto con `consolidarIndicadoresTerritoriales()`.
+  4. **Entrega y visualización (Pasos 17–18):** El consolidado `panelKPIYCoberturas` regresa hacia `TableroEjecutivo` para desplegar los indicadores al usuario (`mostrarIndicadores()`).
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/2d117e9e-f657-414e-b8dd-3cac34a9313c" alt="CU-5.1 - Consultar Indicadores Geográficos" style="max-width: 100%; height: auto;">
+</p>
+
+---
+
+#### CU-5.2: Planear Expansión
+
+**Descripción del flujo:**  
+Este diagrama detalla el análisis multicriterio utilizado por el **Gerente General** o **Jefe Comercial** para identificar y priorizar zonas de expansión comercial. `ServicioPlaneacionTerritorial` orquesta el cruce entre sectores con baja cobertura propia (`AnalizadorEspacial` y `ZonaTerritorial`), presencia de competidores (`Competidor`), demanda de clientes (`Cliente`) y capacidad operativa de la red logística (`Distribuidor`), aislando zonas con clientes sin distribuidor asignado y baja competencia.
+
+* **Actor involucrado:** Gerente / Jefe Comercial.
+* **Capa Boundary:** `TableroEjecutivo`.
+* **Capa Control:** `ServicioPlaneacionTerritorial`, `AnalizadorEspacial`.
+* **Capa Entity:** `ZonaTerritorial`, `Competidor`, `Cliente`, `Distribuidor`.
+* **Secuencia de ejecución:**
+  1. **Detección de baja cobertura propia (Pasos 1–6):** El actor inicia `planearExpansion()` en `TableroEjecutivo`; `ServicioPlaneacionTerritorial` solicita `identificarZonaBajaCoberturaPropia()` al `AnalizadorEspacial`, que consulta `ZonaTerritorial` (`consultarZonasYCoberturaPropia()`) y devuelve `zonasBajaCobertura`.
+  2. **Evaluación de presión competitiva (Pasos 7–9):** El servicio consulta `Competidor` (`consultarPresenciaPorZona()`) y filtra internamente los sectores favorables mediante `identificarZonaPocaCompetencia()`.
+  3. **Cruce de demanda vs. cobertura logística (Pasos 10–15):** El controlador extrae `clientesPorZona` desde `Cliente` y `distribuidoresConCobertura` desde `Distribuidor`, ejecutando `identificarZonaClienteSinDistribuidor()` y `cruzarCriteriosDeOportunidad()`.
+  4. **Presentación de zonas candidatas (Pasos 16–17):** Las `zonasCandidatasConEvidencias` retornan a `TableroEjecutivo` para mostrar las oportunidades de crecimiento (`mostrarOportunidadesDeExpansion()`).
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/83e65db0-8e45-4dab-890a-60891a7374aa" alt="CU-5.2 - Planear Expansión" style="max-width: 100%; height: auto;">
+</p>
+
+---
+
+#### CU-5.3: Evaluar Posicionamiento frente a la Competencia
+
+**Descripción del flujo:**  
+Este diagrama modela la comparación estratégica entre el posicionamiento territorial propio de LOJAGAS y la presencia de marcas competidoras solicitada por el **Gerente General** o **Jefe Comercial**. `ServicioInteligenciaTerritorial` coordina con el `AnalizadorEspacial` la evaluación de cobertura propia (`ZonaTerritorial`) frente a los registros competitivos (`Competidor`) para generar indicadores y mapas comparativos por zona.
+
+* **Actor involucrado:** Gerente / Jefe Comercial.
+* **Capa Boundary:** `TableroEjecutivo`.
+* **Capa Control:** `ServicioInteligenciaTerritorial`, `AnalizadorEspacial`.
+* **Capa Entity:** `ZonaTerritorial`, `Competidor`.
+* **Secuencia de ejecución:**
+  1. **Evaluación territorial propia (Pasos 1–6):** El actor dispara `evaluarPosicionamientoCompetitivo()`; `ServicioInteligenciaTerritorial` invoca `evaluarPosicionamientoTerritorialPropio()` en el `AnalizadorEspacial`, el cual consulta `coberturaPropia` en `ZonaTerritorial` y retorna `posicionamientoTerritorialPropio`.
+  2. **Consulta y cruce de presencia competitiva (Pasos 7–12):** El servicio obtiene `presenciaCompetitiva` desde `Competidor` (`consultarPresenciaCompetitivaPorZona()`) y delega `evaluarPresenciaCompetitivaPorZona()` al `AnalizadorEspacial`, que cruza los límites de `ZonaTerritorial` para devolver `posicionamientoComparado`.
+  3. **Visualización comparativa (Pasos 13–14):** Los `indicadoresYMapasComparativos` regresan hacia `TableroEjecutivo` para desplegar el análisis al actor (`mostrarPosicionamientoCompetitivo()`).
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/64adf802-cf3c-445b-8e64-4faad926a764" alt="CU-5.3 - Evaluar Posicionamiento frente a la Competencia" style="max-width: 100%; height: auto;">
+</p>
+
+---
+
+### Módulo 6: Consulta y Comunicación Comercial
+
+#### CU-6.1: Aplicar Filtros Dinámicos
+
+**Descripción del flujo:**  
+Este diagrama describe la segmentación interactiva de datos geográficos y comerciales ejecutada por el **Analista Comercial**, **Jefe Comercial** o **Gerente General**. Tras validar en cliente la selección jerárquica de provincia y cantón dentro de `PanelFiltrosYMapa`, `ServicioFiltrosAnaliticos` verifica la validez territorial en `ZonaTerritorial` y extrae el subconjunto correspondiente desde `DatosComerciales` para actualizar simultáneamente el mapa y los tableros.
+
+* **Actor involucrado:** Analista / Jefe / Gerente.
+* **Capa Boundary:** `PanelFiltrosYMapa`.
+* **Capa Control:** `ServicioFiltrosAnaliticos`.
+* **Capa Entity:** `ZonaTerritorial`, `DatosComerciales`.
+* **Secuencia de ejecución:**
+  1. **Captura y validación en interfaz (Pasos 1–3):** El actor ejecuta `aplicarFiltrosDinamicos()` y `filtrarPorProvinciaCanton(provincia,canton)` en `PanelFiltrosYMapa`, que valida internamente los parámetros mediante `validarSeleccionTerritorial()`.
+  2. **Validación territorial y consulta filtrada (Pasos 4–8):** El panel envía `aplicarFiltrosDinamicos(criteriosConsolidados)` a `ServicioFiltrosAnaliticos`, que confirma `territorioValido` en `ZonaTerritorial` y recupera `datosFiltrados` desde `DatosComerciales` (`consultarDatosPorFiltros(criterios)`).
+  3. **Actualización sincronizada de vistas (Pasos 9–10):** El `conjuntoDeDatosFiltrados` retorna a `PanelFiltrosYMapa` para refrescar la interfaz (`actualizarMapaYTablero()`).
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/c1f52f45-6d46-4761-961d-c00759c72bb4" alt="CU-6.1 - Aplicar Filtros Dinámicos" style="max-width: 100%; height: auto;">
+</p>
+
+---
+
+#### CU-6.2: Visualizar Información Ejecutiva
+
+**Descripción del flujo:**  
+Este diagrama representa el acceso a vistas gerenciales simplificadas y de alta legibilidad diseñado para el **Gerente General** o **Jefe Comercial**. Desde `TableroEjecutivo`, `ServicioInformacionEjecutiva` consolida los indicadores resumidos desde `IndicadorGeografico` y las capas territoriales desde `ZonaTerritorial`, aplicando en la interfaz un renderizado cartográfico claro orientado a usuarios no técnicos.
+
+* **Actor involucrado:** Gerente / Jefe Comercial.
+* **Capa Boundary:** `TableroEjecutivo`.
+* **Capa Control:** `ServicioInformacionEjecutiva`.
+* **Capa Entity:** `IndicadorGeografico`, `ZonaTerritorial`.
+* **Secuencia de ejecución:**
+  1. **Solicitud de vista ejecutiva (Pasos 1–2):** El actor invoca `visualizarInformacionEjecutiva()` en `TableroEjecutivo`, que solicita `consultarTableroInteractivo()` a `ServicioInformacionEjecutiva`.
+  2. **Obtención de KPIs y capas territoriales (Pasos 3–6):** El servicio recupera `resumenKPI` desde `IndicadorGeografico` (`consultarIndicadoresDisponibles()`) y `capasTerritoriales` desde `ZonaTerritorial` (`consultarZonasYCobertura()`).
+  3. **Renderizado ejecutivo simplificado (Pasos 7–9):** Los `datosEjecutivosYCapas` regresan a `TableroEjecutivo`, que ejecuta internamente `visualizarMapaClaro()` y presenta la vista final (`mostrarTableroYMapaLegible()`).
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/964688c5-6476-4290-b88b-65cbe3078965" alt="CU-6.2 - Visualizar Información Ejecutiva" style="max-width: 100%; height: auto;">
+</p>
+
+---
+
+#### CU-6.3: Gestionar Perfiles de Usuario
+
+**Descripción del flujo:**  
+Este diagrama contempla dos flujos complementarios de control de acceso basado en roles (**RBAC**): la administración de permisos por parte del **Administrador del Sistema** en `PanelAdministracion` (habilitando vistas globales para gerencia y vistas acotadas para jefaturas comerciales sobre `PerfilYPermisos`), y la validación en tiempo de ejecución cuando un **Gerente**, **Jefe** o **Analista** accede a `VistaAplicacion`, donde `ControlAccesoRBAC` aplica las restricciones territoriales correspondientes.
+
+* **Actores involucrados:** Administrador del Sistema, Gerente / Jefe / Analista.
+* **Capa Boundary:** `PanelAdministracion`, `VistaAplicacion`.
+* **Capa Control:** `ServicioPerfilesUsuario`, `ControlAccesoRBAC`.
+* **Capa Entity:** `PerfilYPermisos`.
+* **Secuencia de ejecución:**
+  1. **Consulta de roles existentes (Pasos 1–6):** El Administrador inicia `gestionarPerfilesUsuario()`; `ServicioPerfilesUsuario` consulta `definicionesDeRol` en `PerfilYPermisos` y despliega la configuración actual en `PanelAdministracion` (`mostrarConfiguracion()`).
+  2. **Configuración de permisos por perfil (Pasos 7–16):** El Administrador ejecuta `habilitarVistaGerencia(roles)` y `habilitarVistaJefaturaComercial(roles)`; el servicio persiste ambas reglas en `PerfilYPermisos` y confirma la actualización (`mostrarConfirmacion()`).
+  3. **Aplicación de control de acceso RBAC en sesión (Pasos 17–22):** Al ingresar un usuario mediante `usarPerfilUsuario()` en `VistaAplicacion`, se invoca `controlarAccesoPorRol(identidad,recurso)` en `ControlAccesoRBAC`, que consulta `permisosYRestriccionesTerritoriales` en `PerfilYPermisos` y habilita únicamente las vistas y zonas autorizadas (`mostrarVistaSegunRol()`).
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/384555c7-285d-47bf-b95c-f56f2374c83c" alt="CU-6.3 - Gestionar Perfiles de Usuario" style="max-width: 100%; height: auto;">
+</p>
