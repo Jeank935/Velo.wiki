@@ -99,3 +99,54 @@ flowchart LR
 | Aprovecha los registros comerciales de Odoo. | Relaciona ventas, clientes y distribuidores con su ubicación. | Permite comparar zonas y evaluar oportunidades. |
 
 > Los ejemplos representan usos propuestos. Las decisiones requieren datos confiables y la validación del equipo comercial de Loja Gas.
+
+
+## Imagen del diagrama de clases del reto geográfico LojaGas
+
+<img width="1485" height="1414" alt="WhatsApp Image 2026-10-28 at 11 33 18 PM" src="https://github.com/user-attachments/assets/f72204db-d50f-42b4-9538-5196a2debe4c" />
+
+## Diccionario de clases
+
+### Capa 1: Actores y Roles de Negocio
+
+| Clase | Atributos | Métodos | Relaciones | Descripción |
+| :--- | :--- | :--- | :--- | :--- |
+| **UsuarioComercial (Abstracta)** | `idUsuario`, `nombre`, `credencialesAcceso`, `rol` | `autenticar()`, `verificarPermisos()` | Generalización de `AnalistaComercial`, `JefeComercial`, `GerenteGeneral`, `AdministradorSistema` | Clase base que centraliza autenticación y control de acceso de todos los actores. |
+| **AnalistaComercial** | Heredados de `UsuarioComercial` | `solicitarGestionCobertura()`, `solicitarAnalisisConcentracion()`, `solicitarAnalisisCompetitivo()`, `solicitarAnalisisVentas()`, `solicitarGestionCalidadDatos()`, `aplicarFiltrosDinamicos()` | Hereda de `UsuarioComercial`; Asociado con `ServicioInteligenciaTerritorial`, `ServicioAnaliticaEspacial`, `ServicioInformacionComercial`, `ServicioIntegracionDatos` | Rol operativo responsable de ejecutar análisis de cobertura, ventas y calidad de datos. |
+| **JefeComercial** | Heredados de `UsuarioComercial` | `solicitarEstrategiaCobertura()`, `supervisarZonas()`, `planearExpansion()`, `evaluarPosicionamiento()`, `aplicarFiltrosDinamicos()` | Hereda de `UsuarioComercial`; Asociado con `ServicioInteligenciaTerritorial`, `ServicioAnaliticaEspacial`, `TableroAnalitico` | Rol táctico que supervisa estrategia, competencia, expansión y decisiones operativas. |
+| **GerenteGeneral** | Heredados de `UsuarioComercial` | `visualizarInformacionEjecutiva()`, `consultarIndicadoresGlobales()`, `evaluarDecisionesEstrategicas()`, `aplicarFiltrosDinamicos()` | Hereda de `UsuarioComercial`; Asociado con `TableroAnalitico`, `RepresentacionCartografica` | Rol directivo superior que requiere tableros ejecutivos e indicadores globales. |
+| **AdministradorSistema** | Heredados de `UsuarioComercial` | `integrarConOdoo()`, `gestionarDatosGeograficos()`, `configurarSincronizacion()`, `gestionarCalidadDatos()`, `gestionarPerfilesUsuario()` | Hereda de `UsuarioComercial`; Asociado con `ServicioIntegracionDatos` | Rol técnico responsable de integración ERP, geografía y perfiles. |
+
+---
+
+### Capa 2: Servicios de Negocio
+
+| Clase | Atributos | Métodos | Relaciones | Descripción |
+| :--- | :--- | :--- | :--- | :--- |
+| **ServicioInteligenciaTerritorial** | `codigoServicio`, `estadoOperativo` | `gestionarCoberturaComercial()`, `analizarConcentracion()`, `realizarAnalisisCompetitivo()` | Asociado con `AnalistaComercial`, `JefeComercial`, `AnalizadorEspacial` | Servicio que procesa reglas de cobertura, concentración y competencia. |
+| **ServicioAnaliticaEspacial** | `codigoServicio`, `estadoOperativo` | `visualizarInformacionGeografica()`, `realizarAnalisisEspacial()`, `exploradorDatosEnMapa()` | Asociado con `AnalistaComercial`, `JefeComercial`, `GerenteGeneral`, `AnalizadorEspacial`, `RepresentacionCartografica` | Servicio que coordina analítica geoespacial y visualización interactiva. |
+| **ServicioInformacionComercial** | `codigoServicio`, `estadoOperativo` | `analizarVentas()`, `analizarClientes()`, `analizarDistribuidores()` | Asociado con `AnalistaComercial`, `JefeComercial`, `TableroAnalitico` | Servicio que administra el negocio de ventas, clientes y distribución. |
+| **ServicioIntegracionDatos** | `codigoServicio`, `frecuenciaSincronizacion` | `integrarConOdoo()`, `gestionarDatosGeograficos()`, `gestionarCalidadDatos()`, `evitarDuplicacionDatos()` | Asociado con `AdministradorSistema`, `AnalistaComercial`, `AnalizadorEspacial` | Administra sincronización con fuentes externas y geocodificación. |
+
+---
+
+### Capa 3: Componentes de Procesamiento
+
+| Clase | Atributos | Métodos | Relaciones | Descripción |
+| :--- | :--- | :--- | :--- | :--- |
+| **TableroAnalitico** | `parametrosFiltro`, `configuracionVisualizacion` | `calcularIndicadores()`, `generarRankingVentas()`, `procesarConcentracionClientes()`, `compararZonas()`, `proyectarMapasEjecutivos()` | Asociado con `ServicioInformacionComercial`, `ServicioAnaliticaEspacial`, `Venta`, `Cliente`, `ZonaTerritorial` | Motor central que procesa indicadores, rankings y tableros ejecutivos. |
+| **AnalizadorEspacial** | `criteriosDensidad`, `parametrosInterseccion` | `calcularDensidadTerritorial()`, `identificarZonasBajaCobertura()`, `determinarAreasInfluencia()`, `procesarInterseccionesCompetencia()` | Asociado con `ServicioInteligenciaTerritorial`, `ServicioAnaliticaEspacial`, `ServicioIntegracionDatos`, `ZonaTerritorial` | Componente especializado en cálculos espaciales puros (densidad, influencia). |
+| **RepresentacionCartografica** | `escalaZoom`, `capasActivas`, `filtrosAplicados` | `mostrarMapasInteractivos()`, `activarYDesactivarCapas()`, `renderizarMapasCalor()`, `aplicarFiltrosDinamicos()`, `navegarDinamicamente()` | Asociado con `ServicioAnaliticaEspacial`, `ZonaTerritorial`, `Cliente`, `Distribuidor` | Componente encargado de mapas, capas, clústeres y renderizado visual. |
+
+---
+
+### Capa 4: Entidades de Dominio
+
+| Clase | Atributos | Métodos | Relaciones | Descripción |
+| :--- | :--- | :--- | :--- | :--- |
+| **Cliente** | `idCliente`, `tipoCliente`, `ubicacionEspacial`, `estadoAtencion` | `actualizarUbicacion()`, `verificarEstadoAtencion()` | Asociado con `ZonaTerritorial`, `Venta`, `RepresentacionCartografica` | Representa al cliente o punto de venta en el territorio. |
+| **Distribuidor** | `idDistribuidor`, `capacidadOperativa`, `ubicacionEspacial` | `calcularZonaInfluencia()`, `verificarCobertura()` | Asociado con `ZonaTerritorial`, `Venta`, `RepresentacionCartografica` | Representa a socios logísticos y cobertura operativa. |
+| **Competidor** | `idCompetidor`, `nombreComercial`, `ubicacionEspacial`, `nivelPresencia` | `evaluarPresenciaMercado()` | Asociado con `AnalizadorEspacial`, `ZonaTerritorial` | Entidad que modela la presencia de competencia en el territorio. |
+| **Producto** | `idProducto`, `nombreProducto`, `categoria` | `consultarDetalleProducto()` | Asociado con `Venta`, `TableroAnalitico` | Entidad que representa la oferta de productos. |
+| **Venta** | `idVenta`, `montoTotal`, `periodo`, `ubicacionTerritorial` | `calcularTotalVentas()`, `consolidarPorPeriodo()` | Asociado con `Cliente`, `Distribuidor`, `Producto`, `TableroAnalitico` | Registra las transacciones comerciales. |
+| **ZonaTerritorial** | `idZona`, `delimitacionEspacial`, `tipoZona`, `potencialMercado` | `evaluarBrecha()`, `analizarSaturacion()`, `priorizarCrecimiento()` | Asociado con `AnalizadorEspacial`, `TableroAnalitico`, `Cliente`, `Distribuidor`, `Competidor` | Entidad consolidada que modela el sector geográfico (vacíos, saturaciones). |
