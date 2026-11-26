@@ -1,6 +1,6 @@
-# 4. Vista de casos de uso
+# Vista de casos de uso
 
-## 4.1. Catálogo de actores
+## Catálogo de actores
 
 | Actor | Tipo | Responsabilidad principal |
 |---|---|---|
@@ -10,7 +10,7 @@
 | Servicio Odoo ERP | Secundario | Proveedor de datos y entidades comerciales. |
 | Servicio de Geocodificación | Secundario | Proveedor de tiles cartográficos y APIs de geolocalización. |
 
-## 4.2. Especificación de casos de uso
+## Especificación de casos de uso
 
 ### Módulo 1: Integración y Calidad de Datos
 
