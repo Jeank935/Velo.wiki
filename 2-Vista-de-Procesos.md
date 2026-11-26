@@ -132,3 +132,65 @@ Este diagrama detalla la interacción dinámica del **Analista Comercial**, **Je
 <p align="center">
   <img src="https://github.com/user-attachments/assets/cc45ce85-a7b4-4e5e-8663-c736797425a3" alt="CU-2.3 - Explorar Datos en el Mapa" style="max-width: 100%; height: auto;">
 </p>
+
+---
+
+### Módulo 3: Gestión de Información Comercial
+
+#### CU-3.1: Analizar Ventas
+
+**Descripción del flujo:**  
+Este diagrama modela el proceso mediante el cual el **Analista Comercial** o el **Jefe Comercial** consulta y consolida el rendimiento de ventas georreferenciadas por territorio. La petición parte desde `TableroAnalitico` con los parámetros de filtrado aplicados, se delega a `ServicioInformacionComercial` y cruza los registros transaccionales de `Venta` con la estructura administrativa de `ZonaTerritorial` para agregar los montos y volúmenes por provincia, cantón y zona.
+
+* **Actor involucrado:** Analista / Jefe Comercial.
+* **Capa Boundary:** `TableroAnalitico`.
+* **Capa Control:** `ServicioInformacionComercial`.
+* **Capa Entity:** `Venta`, `ZonaTerritorial`.
+* **Secuencia de ejecución:**
+  1. **Solicitud con filtros (Pasos 1–2):** El actor dispara `analizarVentas()` en `TableroAnalitico`, que reenvía la petición parametrizada (`analizarVentas(filtros)`) hacia `ServicioInformacionComercial`.
+  2. **Consulta de ventas y jerarquía territorial (Pasos 3–6):** El controlador recupera los registros georreferenciados desde `Venta` (`consultarVentaPorTerritorio(filtros)`) y obtiene la estructura geográfica desde `ZonaTerritorial` (`provinciasCantonesZonas`).
+  3. **Agregación y despliegue (Pasos 7–9):** `ServicioInformacionComercial` ejecuta internamente `agregarVentasPorTerritorio()` y retorna `ventasAgregadasPorTerritorio` al tablero para presentar los resultados (`mostrarVentasPorTerritorio()`).
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/8eae2a4a-d9ae-48e4-81af-7f13ad3adabd" alt="CU-3.1 - Analizar Ventas" style="max-width: 100%; height: auto;">
+</p>
+
+---
+
+#### CU-3.2: Analizar Clientes
+
+**Descripción del flujo:**  
+Este diagrama describe la segmentación de la cartera de clientes solicitada por el **Analista Comercial** o el **Jefe Comercial** según categoría comercial y ubicación territorial. El flujo viaja desde `TableroAnalitico` hacia `ServicioInformacionComercial`, que consulta directamente la entidad `Cliente` aplicando los criterios de tipo y zona para devolver un resumen segmentado al tablero ejecutivo.
+
+* **Actor involucrado:** Analista / Jefe Comercial.
+* **Capa Boundary:** `TableroAnalitico`.
+* **Capa Control:** `ServicioInformacionComercial`.
+* **Capa Entity:** `Cliente`.
+* **Secuencia de ejecución:**
+  1. **Solicitud de segmentación (Pasos 1–2):** El actor invoca `analizarClientes()` en `TableroAnalitico`, que delega la búsqueda mediante `consultarClientePorTipoYTerritorio(tipo,zona)` a `ServicioInformacionComercial`.
+  2. **Filtrado en la entidad (Pasos 3–4):** El servicio consulta `Cliente` (`consultarClientesPorTipoYTerritorio(tipo,zona)`) y recibe los registros coincidentes (`clientesFiltrados`).
+  3. **Consolidación y presentación (Pasos 5–6):** El controlador devuelve `resumenClientes` hacia `TableroAnalitico` para renderizar la segmentación al usuario (`mostrarSegmentacionClientes()`).
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/8d941533-e35b-4a94-857a-9758b1e34e31" alt="CU-3.2 - Analizar Clientes" style="max-width: 100%; height: auto;">
+</p>
+
+---
+
+#### CU-3.3: Analizar Distribuidores
+
+**Descripción del flujo:**  
+Este diagrama detalla la evaluación operativa y espacial de la red de distribuidores autorizados solicitada por el **Analista Comercial** o el **Jefe Comercial**. `ServicioInformacionComercial` recupera los distribuidores asignados a la zona seleccionada y coordina con el `AnalizadorEspacial` el cruce entre las ubicaciones de la red (`Distribuidor`) y los límites administrativos (`ZonaTerritorial`) para resolver y proyectar la cobertura de cada socio en el mapa.
+
+* **Actor involucrado:** Analista / Jefe Comercial.
+* **Capa Boundary:** `TableroAnalitico`.
+* **Capa Control:** `ServicioInformacionComercial`, `AnalizadorEspacial`.
+* **Capa Entity:** `Distribuidor`, `ZonaTerritorial`.
+* **Secuencia de ejecución:**
+  1. **Consulta comercial inicial (Pasos 1–4):** El actor dispara `analizarDistribuidores()`; `TableroAnalitico` envía `analizarDistribuidores(zona)` a `ServicioInformacionComercial`, que consulta `Distribuidor` (`consultarDistribuidorPorTerritorio(zona)`) y recibe `distribuidoresTerritoriales`.
+  2. **Extracción espacial de red y polígonos (Pasos 5–9):** El servicio invoca `consultarCoberturaPorDistribuidor()` en el `AnalizadorEspacial`, el cual obtiene `puntosDistribuidores` desde `Distribuidor` (`consultarUbicacionesYRed()`) y `zonasTerritoriales` desde `ZonaTerritorial` (`consultarLimitesTerritoriales()`).
+  3. **Cálculo de cobertura y despliegue (Pasos 10–13):** El motor espacial ejecuta `resolverCoberturaPorDistribuidor()`, retorna `coberturaPorDistribuidor` al servicio comercial y este entrega `distribuidoresYCoberturas` al tablero para visualizarlos en el mapa (`mostrarDistribuidoresEnMapa()`).
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/1a187e88-cadb-487a-8087-9a519d47c72e" alt="CU-3.3 - Analizar Distribuidores" style="max-width: 100%; height: auto;">
+</p>
