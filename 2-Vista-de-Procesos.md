@@ -194,3 +194,70 @@ Este diagrama detalla la evaluación operativa y espacial de la red de distribui
 <p align="center">
   <img src="https://github.com/user-attachments/assets/1a187e88-cadb-487a-8087-9a519d47c72e" alt="CU-3.3 - Analizar Distribuidores" style="max-width: 100%; height: auto;">
 </p>
+
+---
+
+### Módulo 4: Integración y Calidad de Datos
+
+#### CU-4.1: Integrar con Odoo
+
+**Descripción del flujo:**  
+Este diagrama modela la configuración de Odoo ERP como fuente principal de datos y la ejecución desacoplada de la sincronización comercial[cite: 21]. Tras confirmar la parametrización del origen en `RepositorioAnalitico`, el **Administrador del Sistema** dispara el consumo de datos comerciales desde `PanelIntegraciones`[cite: 21]. `ServicioIntegracionDatos` registra el trabajo en estado pendiente y delega la extracción en segundo plano a `TrabajadorSincronizacion`, componente que consulta a `OdooERP`, valida esquemas y llaves, elimina duplicados y aplica inserciones o actualizaciones por lotes dejando traza completa en `RegistroSincronizacion`[cite: 21].
+
+* **Actor involucrado:** Administrador del Sistema.
+* **Capa Boundary:** `PanelIntegraciones`.
+* **Capa Control:** `ServicioIntegracionDatos`, `TrabajadorSincronizacion`.
+* **Capa Entity:** `RepositorioAnalitico`, `RegistroSincronizacion`.
+* **Sistemas Externos:** `OdooERP`.
+* **Secuencia de ejecución:**
+  1. **Configuración de origen principal (Pasos 1–8):** El actor inicia `integrarOdoo()` en `PanelIntegraciones`; `ServicioIntegracionDatos` consulta la parametrización vigente en `RepositorioAnalitico`, registra `guardarOrigenPrincipal(OdooERP)` y confirma la configuración al usuario (`mostrarConfiguracionConfirmada()`).
+  2. **Despacho asíncrono de sincronización (Pasos 9–16):** Ante `consumirDatosComerciales()`, el servicio genera un identificador (`generarIdTrabajo()`), registra el estado inicial en `RegistroSincronizacion`, delega `ejecutarSincronizacionAsync(idTrabajo)` a `TrabajadorSincronizacion` y notifica inmediatamente el estado en proceso a la interfaz.
+  3. **Extracción, validación y deduplicación (Pasos 17–20):** En segundo plano, `TrabajadorSincronizacion` extrae clientes, distribuidores, ventas y productos desde `OdooERP` y ejecuta internamente `validarEsquemasYClaves()` junto con `evitarDuplicacionDatos()`.
+  4. **Persistencia incremental y auditoría (Pasos 21–24):** El trabajador ejecuta `insertarOActualizarPorClave(lotes)` sobre `RepositorioAnalitico` y registra el resultado final (`registrarResultado(exito,resumen)`) en `RegistroSincronizacion`[cite: 21].
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/6b1164b4-c97b-4ac9-a96c-d3123454b40f" alt="CU-4.1 - Integrar con Odoo" style="max-width: 100%; height: auto;">
+</p>
+
+---
+
+#### CU-4.2: Gestionar Datos Geográficos
+
+**Descripción del flujo:**  
+Este diagrama describe los flujos de geocodificación masiva de direcciones y carga de polígonos territoriales ejecutados por el **Administrador del Sistema**[cite: 20]. Desde `PanelGestionGeografica`, `ServicioGestionGeografica` lista los registros sin coordenadas almacenados en `RegistroDirecciones`, itera sobre cada dirección seleccionada consultando coordenadas al proveedor externo `ServicioGeocodificacion` y cruza su ubicación contra `ZonaTerritorial` para asignar provincia, cantón y zona[cite: 20]. Adicionalmente, permite importar archivos de límites territoriales validando su formato y sistema de referencia espacial antes de actualizarlos[cite: 20].
+
+* **Actor involucrado:** Administrador del Sistema.
+* **Capa Boundary:** `PanelGestionGeografica`.
+* **Capa Control:** `ServicioGestionGeografica`.
+* **Capa Entity:** `RegistroDirecciones`, `ZonaTerritorial`.
+* **Sistemas Externos:** `ServicioGeocodificacion`.
+* **Secuencia de ejecución:**
+  1. **Consulta de registros pendientes (Pasos 1–5):** El actor inicia `gestionarDatosGeograficos()`; el panel solicita `listarRegistrosPendientes()` a `ServicioGestionGeografica`, que recupera `direccionesPendientes` desde `RegistroDirecciones`.
+  2. **Bucle de geocodificación y división territorial (Pasos 6–13):** Al ejecutar `geocodificarDirecciones(seleccion)`, el servicio entra en un ciclo (`loop`) por cada dirección: solicita latitud, longitud y nivel de confianza a `ServicioGeocodificacion`, consulta la pertenencia geográfica en `ZonaTerritorial` (`obtenerProvinciaCantonZona(latitud,longitud)`) y guarda la asociación en `RegistroDirecciones`.
+  3. **Reporte de geocodificación (Pasos 14–15):** Finalizado el ciclo, `reporteDeGeocodificacion` regresa a `PanelGestionGeografica` para desplegar resultados y advertencias (`mostrarResultadosYAdvertencias()`).
+  4. **Carga y validación de límites territoriales (Pasos 16–22):** Cuando el actor ejecuta `cargarLimitesTerritoriales(archivo)`, el controlador ejecuta `validarFormatoYSistemaCoordenadas()`, persiste los polígonos en `ZonaTerritorial` (`guardarLimites(archivo)`) y confirma la actualización (`mostrarResultadoCarga()`)[cite: 20].
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/da49cd85-7e65-446f-9e3b-7eb2a6cdf8e5" alt="CU-4.2 - Gestionar Datos Geográficos" style="max-width: 100%; height: auto;">
+</p>
+
+---
+
+#### CU-4.3: Gestionar Calidad de Datos
+
+**Descripción del flujo:**  
+Este diagrama detalla el proceso de depuración, validación manual de coordenadas y verificación de integridad referencial realizado por el **Administrador del Sistema** o el **Analista Comercial**[cite: 19]. A través de `PanelCalidadDatos`, `ServicioCalidadDatos` identifica ubicaciones incompletas en `UbicacionGeografica`, verifica la consistencia territorial de las correcciones aplicadas, audita las llaves y relaciones del repositorio analítico y deja constancia de cada operación en `RegistroAuditoria`[cite: 19].
+
+* **Actor involucrado:** Administrador / Analista.
+* **Capa Boundary:** `PanelCalidadDatos`.
+* **Capa Control:** `ServicioCalidadDatos`.
+* **Capa Entity:** `UbicacionGeografica`, `RegistroAuditoria`.
+* **Secuencia de ejecución:**
+  1. **Detección de ubicaciones incompletas (Pasos 1–6):** El actor dispara `gestionarCalidadDatos()`; `ServicioCalidadDatos` ejecuta `detectarDireccionSinUbicar()`, consulta `UbicacionGeografica` (`consultarUbicacionesIncompletas()`) y despliega la `listaDePendientes` en el panel (`mostrarPendientesDeCalidad()`).
+  2. **Validación y corrección de coordenadas (Pasos 7–11):** El usuario envía `validarUbicacion(registro,correccion)`; el servicio ejecuta internamente `verificarCoordenadasYConsistenciaTerritorial()` y persiste el cambio mediante `guardarUbicacionValidada()` en `UbicacionGeografica`.
+  3. **Trazabilidad de validación (Pasos 12–15):** El controlador registra el evento en `RegistroAuditoria` (`registrarValidacion(trazabilidad)`) y confirma la operación al usuario (`mostrarResultadoValidacion()`).
+  4. **Control de integridad referencial (Pasos 16–20):** El panel solicita `conservarIntegridadInformacion()`; `ServicioCalidadDatos` ejecuta `verificarClavesYRelaciones()`, guarda el resumen en `RegistroAuditoria` (`registrarResumenIntegridad()`) y devuelve `estadoIntegridad`[cite: 19].
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/ff925aa6-119e-48c7-9489-d318959a714f" alt="CU-4.3 - Gestionar Calidad de Datos" style="max-width: 100%; height: auto;">
+</p>
