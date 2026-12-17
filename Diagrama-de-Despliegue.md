@@ -6,6 +6,11 @@ El Sistema de Analítica Geográfica Comercial y Operativa transforma los datos 
 
 [Descargar el archivo editable en formato Draw.io](https://raw.githubusercontent.com/Jeank935/Velo/2a8348a9663fc12e12510afb7efc5c75cb3d32a7/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.drawio)
 
+## Variante de despliegue con identidad corporativa
+
+![Diagrama UML de Loja Gas con Identity Server y Active Directory](https://raw.githubusercontent.com/Jeank935/Velo/953c6cfdb2e780ae461ad6be9ab0d1f95f59dd8e/diagramas/despliegue/LojaGas-Despliegue-UML-Variante-Identidad.svg)
+
+[Descargar la variante editable en Draw.io](https://raw.githubusercontent.com/Jeank935/Velo/953c6cfdb2e780ae461ad6be9ab0d1f95f59dd8e/diagramas/despliegue/LojaGas-Despliegue-UML-Variante-Identidad.drawio) 
 ## Organización del despliegue
 
 El usuario entra desde el navegador de una computadora o un teléfono. El **proxy inverso** recibe las conexiones públicas y las dirige al servidor web o a `ApiAnalitica`. El servidor web distribuye la aplicación React que presenta el tablero comercial y el visor geográfico.
