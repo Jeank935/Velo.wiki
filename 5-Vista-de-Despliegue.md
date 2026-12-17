@@ -1,4 +1,4 @@
-# Vista de despliegue de Loja Gas
+# Diagrama de Despliegue
 
 El Sistema de Analítica Geográfica Comercial y Operativa transforma los datos de Odoo en consultas territoriales, indicadores y recomendaciones. Esta vista muestra dónde se ejecuta cada parte de la plataforma, cómo circula la información y qué decisiones justifican la organización del sistema.
 
