@@ -2,7 +2,7 @@
 
 El diagrama de despliegue muestra cómo se ejecuta el Sistema de Analítica Geográfica Comercial y Operativa. Sitúa el tablero React, los microservicios y la base analítica, y documenta las conexiones necesarias para consultar Odoo, visualizar información territorial y generar recomendaciones.
 
-![Diagrama UML de despliegue de Loja Gas v4](https://raw.githubusercontent.com/Jeank935/Velo/main/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.svg)
+![Diagrama de despliegue de Loja Gas con los ocho componentes de ApiAnalitica](https://raw.githubusercontent.com/Jeank935/Velo/2a8348a9663fc12e12510afb7efc5c75cb3d32a7/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.svg)
 
 [Descargar el diagrama editable de Draw.io](https://github.com/Jeank935/Velo/blob/main/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.drawio)
 
