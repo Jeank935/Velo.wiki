@@ -1,8 +1,12 @@
 # Diagrama de Despliegue
 
-El Sistema de Analítica Geográfica Comercial y Operativa transforma los datos de Odoo en consultas territoriales, indicadores y recomendaciones. Esta vista muestra dónde se ejecuta cada parte de la plataforma, cómo circula la información y qué decisiones justifican la organización del sistema.
+![Diagrama de despliegue de Loja Gas con las dependencias internas de ApiAnalitica](https://raw.githubusercontent.com/Jeank935/Velo/f767a69dca2f3f65225c18fa6c27b190fe5465f1/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.svg)
 
-![Diagrama UML de despliegue de Loja Gas con los ocho componentes internos de ApiAnalitica](https://raw.githubusercontent.com/Jeank935/Velo/2a8348a9663fc12e12510afb7efc5c75cb3d32a7/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.svg)
+## Dependencias internas y uso de puertos
+
+Dentro de `ApiAnalitica`, cada flecha discontinua va del componente que solicita una función al que la proporciona. `APIGateway` utiliza los seis servicios internos. Cuatro de ellos utilizan `RepositorioAnalitico` para acceder a los datos.
+
+Estas flechas no llevan puerto porque representan invocaciones dentro del mismo proceso. Un puerto TCP identifica dónde escucha un servicio para recibir conexiones de red. Por ejemplo, `ServicioTerritorial` invoca a `RepositorioAnalitico` dentro de `ApiAnalitica` sin abrir una conexión TCP entre ambos. Cuando el repositorio consulta PostgreSQL, la comunicación sí sale del contenedor y utiliza el puerto `5432`. Esa conexión se dibuja con una línea continua entre los nodos.
 
 [Descargar el archivo editable en formato Draw.io](https://raw.githubusercontent.com/Jeank935/Velo/2a8348a9663fc12e12510afb7efc5c75cb3d32a7/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.drawio)
 
