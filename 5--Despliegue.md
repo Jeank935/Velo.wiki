@@ -1,93 +1,120 @@
 # Vista de despliegue de Loja Gas
 
-El Sistema de Analítica Geográfica Comercial y Operativa consulta datos de Odoo, prepara información territorial y la presenta en un tablero web. El diagrama muestra dónde se ejecuta cada parte del sistema, cómo se comunican los nodos y qué componentes colaboran dentro de `ApiAnalitica`.
+La plataforma de analítica geográfica de Loja Gas consulta datos comerciales de Odoo, prepara información territorial y la presenta en un tablero web. Esta vista describe la arquitectura objetivo, los entornos donde se ejecuta el software y las conexiones de red entre ellos.
 
-![Diagrama UML de despliegue de Loja Gas con las dependencias internas de ApiAnalitica](https://raw.githubusercontent.com/Jeank935/Velo/f767a69dca2f3f65225c18fa6c27b190fe5465f1/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.svg)
+![Diagrama de despliegue UML de Loja Gas con los caminos de comunicación entre nodos](https://raw.githubusercontent.com/Jeank935/Velo/ab876e259ca2847cce7af38698b6919c6f25b5c7/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.svg)
 
-[Descargar el diagrama principal editable en Draw.io](https://raw.githubusercontent.com/Jeank935/Velo/f767a69dca2f3f65225c18fa6c27b190fe5465f1/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.drawio)
+[Descargar el diagrama principal editable en Draw.io](https://raw.githubusercontent.com/Jeank935/Velo/ab876e259ca2847cce7af38698b6919c6f25b5c7/diagramas/despliegue/LojaGas-Despliegue-UML-Final-v4.drawio)
 
-## Organización del despliegue
+## Cómo leer la vista UML
 
-El usuario accede al tablero desde el navegador de una computadora o un teléfono. El proxy inverso recibe las conexiones públicas y dirige las solicitudes al servidor web o a `ApiAnalitica`. El servidor web distribuye la aplicación React que presenta el tablero y el visor geográfico.
+| Elemento | Significado en el diagrama |
+|---|---|
+| `«device»` | Nodo que representa el equipo físico desde el que accede el usuario. |
+| `«node»` | Nodo de la topología, como la entrada web, el servidor de aplicaciones o un sistema externo. |
+| `«executionEnvironment»` | Nodo de ejecución anidado, como Docker Engine, el contenedor de `ApiAnalitica` o PostgreSQL con PostGIS. |
+| `«artifact»` | Elemento desplegable, como la aplicación React compilada, una imagen Docker o el esquema analítico. |
+| `«component»` | Unidad lógica de software, como `APIGateway` o `ServicioTerritorial`. |
+| Línea continua | Camino de comunicación entre los bordes de dos nodos. El rótulo indica el protocolo y el puerto TCP del destino. |
+| Flecha discontinua | Dependencia de uso. La flecha va del componente consumidor al que proporciona la función. |
+| Línea discontinua sin flecha | Enlace de una nota con el elemento al que se refiere. |
 
-`Application Server` es el nodo que aloja Docker Engine y el entorno de PostgreSQL con PostGIS. Dentro de Docker Engine se representan los tres contenedores de aplicación. La anidación permite identificar qué software se ejecuta en cada entorno, qué recursos se comparten y qué servicios necesitan comunicarse por red.
+Por ejemplo, el camino por TCP `8082` une el **nodo de entrada web** con el **nodo de ejecución de `ApiAnalitica`**. Dentro de ese contenedor se ejecuta `APIGateway`. Para seguir sus dependencias con los demás componentes, consulta la pestaña **03 — Interfaces lógicas UML**.
 
-### Los tres microservicios
+## Microservicios
 
-| Microservicio | Responsabilidad | Despliegue |
+El **Application Server** aloja Docker Engine y los tres contenedores de aplicación. Cada microservicio tiene su propia imagen Docker.
+
+| Microservicio | Responsabilidad | Conexión de entrada |
 |---|---|---|
-| `ApiAnalitica` | Atiende las consultas del tablero y del visor. Coordina el acceso a los datos, las exportaciones y las solicitudes de recomendaciones. | Contenedor propio. Recibe tráfico privado desde el proxy por TCP `8082`. |
-| `MotorRecomendacion` | Consulta datos analíticos y genera recomendaciones comerciales por zona. | Contenedor propio. Recibe solicitudes de `ApiAnalitica` por TCP `8103`. |
-| `ProcesoSincronizacion` | Obtiene datos de `ApiLojaGas` en Odoo con permisos de solo lectura, valida los registros y actualiza la base analítica. | Contenedor propio. Inicia las conexiones hacia Odoo y PostgreSQL. |
+| `ApiAnalitica` | Atiende el tablero y el visor, comprueba permisos y coordina las consultas, exportaciones y solicitudes de recomendaciones. | HTTPS privado por TCP `8082` desde la entrada web. |
+| `MotorRecomendacion` | Consulta datos analíticos y genera recomendaciones comerciales por zona. | HTTPS privado por TCP `8103` desde `ApiAnalitica`. |
+| `ProcesoSincronizacion` | Lee datos de `ApiLojaGas` en Odoo, valida y transforma registros y actualiza la base analítica. | Inicia conexiones salientes hacia Odoo y PostgreSQL. La vista no le asigna un puerto de escucha. |
 
-La separación responde a tres cargas de trabajo. La consulta del tablero es interactiva, la sincronización se ocupa de actualizar los datos y el motor se encarga del cálculo de recomendaciones. Cada servicio tiene su propia imagen Docker y puede desplegarse o reiniciarse por separado.
+La separación responde a tres cargas de trabajo. `ApiAnalitica` atiende consultas interactivas, `ProcesoSincronizacion` actualiza los datos y `MotorRecomendacion` ejecuta el análisis solicitado por la API. Cada contenedor puede actualizarse o reiniciarse por separado. El servidor y la base analítica siguen siendo dependencias compartidas.
 
-## Los ocho componentes de ApiAnalitica
+## Componentes internos de ApiAnalitica
 
-Los ocho componentes se ejecutan dentro del mismo proceso de `ApiAnalitica` y se empaquetan en su imagen Docker.
+Los ocho componentes se empaquetan en la misma imagen y se ejecutan en el mismo contenedor. La división permite identificar sus responsabilidades dentro de un solo microservicio.
 
-| Componente | Responsabilidad | Ejemplo |
-|---|---|---|
-| `APIGateway` | Valida el token JWT, aplica permisos por rol y territorio, y registra operaciones sujetas a auditoría. | Comprueba si una jefatura tiene acceso al cantón solicitado. |
-| `ServicioGeocodificacion` | Consulta el geocodificador externo para resolver direcciones. | Obtiene una ubicación para mostrarla en el mapa. |
-| `ServicioRecomendaciones` | Solicita recomendaciones a `MotorRecomendacion` y devuelve el resultado al tablero. | Pide recomendaciones para una zona seleccionada. |
-| `ServicioDistribuidores` | Consulta la información de la red de distribuidores por territorio. | Recupera los distribuidores asociados a una zona. |
-| `ServicioRendimientoZonas` | Consulta indicadores de desempeño y priorización territorial. | Recupera los indicadores necesarios para comparar dos zonas. |
-| `ServicioTerritorial` | Consulta límites geográficos y la asignación territorial de las ubicaciones. | Identifica a qué zona pertenece una bodega. |
-| `ServicioExportacion` | Genera reportes CSV con los filtros y el alcance autorizado del usuario. | Exporta los registros de las zonas a las que el perfil tiene acceso. |
-| `RepositorioAnalitico` | Centraliza el acceso de `ApiAnalitica` a PostgreSQL con PostGIS mediante consultas parametrizadas. | Recupera los datos y las geometrías requeridos por una consulta territorial. |
+| Componente | Responsabilidad |
+|---|---|
+| `APIGateway` | Valida el token de acceso JWT, aplica los permisos por rol y territorio y registra operaciones sujetas a auditoría. |
+| `ServicioGeocodificacion` | Consulta al geocodificador externo para resolver direcciones y ubicaciones. |
+| `ServicioRecomendaciones` | Solicita recomendaciones a `MotorRecomendacion` y canaliza el resultado hacia el tablero. |
+| `ServicioDistribuidores` | Atiende las consultas sobre distribuidores y su actividad por territorio. |
+| `ServicioRendimientoZonas` | Atiende las consultas de indicadores de desempeño y priorización por zona. |
+| `ServicioTerritorial` | Consulta límites geográficos y la asignación territorial de las ubicaciones. |
+| `ServicioExportacion` | Genera archivos CSV con los filtros y el alcance autorizado del usuario. |
+| `RepositorioAnalitico` | Centraliza el acceso de `ApiAnalitica` a PostgreSQL con PostGIS mediante consultas parametrizadas. |
 
-### Qué significan las flechas internas y por qué no tienen puerto
+## Dependencias internas y uso de puertos
 
-Las **flechas discontinuas** apuntan del componente que necesita una función al componente que la proporciona. `APIGateway` utiliza los seis servicios internos. `ServicioDistribuidores`, `ServicioRendimientoZonas`, `ServicioTerritorial` y `ServicioExportacion` utilizan `RepositorioAnalitico`.
+Las flechas discontinuas dentro de ApiAnalitica muestran que APIGateway utiliza seis servicios. ServicioDistribuidores, ServicioRendimientoZonas, ServicioTerritorial y ServicioExportacion utilizan RepositorioAnalitico para consultar los datos.
 
-Estas flechas no llevan puerto porque representan llamadas dentro del mismo proceso. Por ejemplo, `ServicioTerritorial` invoca a `RepositorioAnalitico` sin abrir una conexión TCP entre ambos. Cuando el repositorio consulta PostgreSQL, la comunicación sí sale del contenedor hacia el nodo de base de datos y usa TCP `5432`.
-
-Las **líneas continuas** unen los bordes de los nodos UML y representan los caminos de comunicación de red. Las líneas discontinuas sin flecha vinculan notas al elemento que describen.
+Estas dependencias se realizan mediante invocaciones dentro del proceso de ApiAnalitica. Un puerto TCP identifica un punto de escucha para conexiones de red. Como los componentes se invocan dentro del proceso, sus flechas no llevan puerto. La conexión del contenedor hacia PostgreSQL sí usa TCP 5432. La llamada de ApiAnalitica a MotorRecomendacion cruza a otro contenedor y usa TCP 8103.
 
 ## Flujo de operación
 
-1. **Sincronizar los datos.** `ProcesoSincronizacion` lee información de Odoo, valida los registros y actualiza `BaseDatosAnalitica`.
-2. **Abrir el tablero.** El navegador entra por el proxy inverso y recibe los archivos de la aplicación React.
-3. **Consultar una zona.** El usuario elige un territorio. El proxy envía la solicitud a `ApiAnalitica`, que comprueba los permisos antes de consultar los datos y devolverlos al tablero.
-4. **Resolver una ubicación.** Cuando se necesita geocodificar una dirección, `ServicioGeocodificacion` consulta al proveedor externo.
-5. **Solicitar una recomendación.** `ServicioRecomendaciones` llama a `MotorRecomendacion` por la red privada. El motor consulta la base analítica y devuelve su resultado a `ApiAnalitica`.
+1. `ProcesoSincronizacion` lee los datos autorizados de Odoo, valida los registros y actualiza PostgreSQL.
+2. El usuario accede desde el navegador. El proxy inverso dirige la solicitud al servidor web, que distribuye el tablero React.
+3. Al consultar una zona, el proxy dirige la solicitud a `ApiAnalitica`. `APIGateway` comprueba el acceso y los componentes internos obtienen los datos autorizados.
+4. Si la consulta requiere resolver una ubicación, `ApiAnalitica` utiliza el geocodificador externo. Si el usuario solicita recomendaciones, la API consulta a `MotorRecomendacion` y muestra su respuesta en el tablero.
 
-## Puertos y protocolos
+## Fichas por nodo y artefactos
 
-Los números corresponden al **puerto TCP del destino** en la arquitectura objetivo.
+Los cuadros de la derecha del diagrama resumen el entorno, los artefactos y los puertos de cada nodo. Los cuadrados pequeños marcan los puntos de escucha en los extremos receptores de los caminos de red.
 
-| Origen | Destino | Puerto | Protocolo | Alcance |
+| Nodo o entorno | Función y artefacto | Infraestructura | Entrada TCP | Salida TCP |
+|---|---|---|---|---|
+| Equipo del usuario | Ejecuta el build web `dist/` en el navegador. | Dispositivo del usuario, con recursos variables. | Sin escucha asociada al sistema. | `443` hacia el proxy. |
+| Entrada web | Proxy inverso. Configuración de enrutamiento y HTTPS/TLS propuesta. | VM Linux del piloto, con recursos compartidos. | `443` público por HTTPS con TLS 1.3. | `8080` al frontend y `8082` a la API. |
+| Frontend web | Distribuye `dist/`, generado con React y Vite. | Servidor web en la VM del piloto. | `8080` privado por HTTPS con TLS 1.3. | Responde al proxy en la conexión establecida. |
+| Application Server y Docker Engine | Aloja los tres contenedores. PostgreSQL se representa como otro entorno dentro del mismo servidor. | Una VM Linux con 4 vCPU, 8 GiB de RAM y 160 GiB SSD como perfil inicial del piloto. | Los servicios asignan sus propios puertos. | Red privada y salidas indicadas por servicio. |
+| `ApiAnalitica` | Imagen OCI propuesta. Empaqueta el gateway y los ocho componentes internos en total. | Contenedor en Docker Engine. | `8082` privado por HTTPS con TLS 1.3 desde el proxy. | `443` al geocodificador, `8103` al motor y `5432` a PostgreSQL. |
+| `MotorRecomendacion` | Imagen OCI propuesta. Calcula recomendaciones por zona. | Contenedor en Docker Engine. | `8103` privado por HTTPS con TLS 1.3 desde `ApiAnalitica`. | `5432` a PostgreSQL. |
+| `ProcesoSincronizacion` | Imagen OCI propuesta. Extrae registros de Odoo, los valida y actualiza la base analítica. | Contenedor en Docker Engine. | Sin puerto de escucha asignado. | `443` a Odoo y `5432` a PostgreSQL. |
+| PostgreSQL con PostGIS | Almacén analítico. El DDL de referencia está en la sección 2.2 de la propuesta de datos v8. | Entorno del Application Server con volumen persistente cifrado. PostGIS forma parte del objetivo de despliegue. | `5432` privado, PostgreSQL sobre TLS 1.3. | Responde a los clientes autorizados en la conexión establecida. |
+| `SistemaGeocodificacion` | Servicio externo de resolución de ubicaciones. | Infraestructura del proveedor. | `443` por HTTPS con TLS 1.3 como requisito de integración. | Responde a `ApiAnalitica`. |
+| Odoo / `ApiLojaGas` | Fuente de los datos operativos. La integración usa una cuenta de solo lectura. | Infraestructura de Loja Gas o su proveedor. | `443` por HTTPS con TLS 1.3 como requisito de integración. | Responde a `ProcesoSincronizacion`. |
+
+Los recursos corresponden al dimensionamiento inicial del piloto y se ajustarán con pruebas de carga. Los puertos numerados son puntos de escucha de los destinos. Las flechas discontinuas dentro de ApiAnalitica representan dependencias en el mismo proceso y no llevan puerto TCP.
+
+[DDL de referencia para PostgreSQL en la propuesta de datos v8](https://github.com/Jeank935/Velo/blob/07f7988/linajeDatos/revision%20de%20datos/01_Propuesta_tecnica_v8.md#22-contrato-f%C3%ADsico-para-postgresql-propuesto).
+
+## Puertos y comunicaciones
+
+| Nodo de origen | Nodo de destino | Puerto TCP de destino | Protocolo | Alcance |
 |---|---|---:|---|---|
-| Equipo del usuario | Entrada web | `443` | HTTPS con TLS 1.3 | Entrada pública |
-| Entrada web | Frontend web | `8080` | HTTPS con TLS 1.3 | Privado |
-| Entrada web | Contenedor de `ApiAnalitica` | `8082` | HTTPS con TLS 1.3 | Privado |
-| Contenedor de `ApiAnalitica` | Sistema de geocodificación | `443` | HTTPS con TLS 1.3 | Salida externa |
-| Contenedor de `ApiAnalitica` | Contenedor de `MotorRecomendacion` | `8103` | HTTPS con TLS 1.3 | Privado |
-| Contenedor de `ApiAnalitica` | PostgreSQL con PostGIS | `5432` | PostgreSQL sobre TLS 1.3 | Privado |
-| Contenedor de `MotorRecomendacion` | PostgreSQL con PostGIS | `5432` | PostgreSQL sobre TLS 1.3 | Privado |
-| Contenedor de `ProcesoSincronizacion` | PostgreSQL con PostGIS | `5432` | PostgreSQL sobre TLS 1.3 | Privado |
+| Equipo del usuario (navegador) | Entrada web (proxy inverso) | `443` | HTTPS con TLS 1.3 | Entrada pública |
+| Entrada web | Frontend web | `8080` | HTTPS con TLS 1.3 | Red privada |
+| Entrada web | Contenedor de `ApiAnalitica` | `8082` | HTTPS con TLS 1.3 | Red privada |
+| Contenedor de `ApiAnalitica` | `SistemaGeocodificacion` | `443` | HTTPS con TLS 1.3 | Salida externa |
+| Contenedor de `ApiAnalitica` | Contenedor de `MotorRecomendacion` | `8103` | HTTPS con TLS 1.3 | Red privada |
+| Contenedor de `ApiAnalitica` | PostgreSQL con PostGIS | `5432` | PostgreSQL sobre TLS 1.3 | Red privada |
+| Contenedor de `MotorRecomendacion` | PostgreSQL con PostGIS | `5432` | PostgreSQL sobre TLS 1.3 | Red privada |
+| Contenedor de `ProcesoSincronizacion` | PostgreSQL con PostGIS | `5432` | PostgreSQL sobre TLS 1.3 | Red privada |
 | Contenedor de `ProcesoSincronizacion` | Odoo (`ApiLojaGas`) | `443` | HTTPS con TLS 1.3 | Salida externa |
 
-El proxy concentra la entrada pública y establece sesiones TLS independientes con sus destinos internos. El diseño prevé verificar los certificados de los servidores, restringir el acceso a PostgreSQL según el servicio y cifrar el volumen persistente y los respaldos con AES-256.
+El proxy concentra la entrada pública y establece conexiones TLS independientes con sus destinos internos. El diseño prevé validar los certificados de los servidores, restringir el acceso a PostgreSQL a los servicios autorizados y usar una cuenta de solo lectura para consultar Odoo. El volumen persistente y los respaldos tienen como requisito el cifrado con AES-256.
 
 ## Por qué se comparte PostgreSQL con PostGIS
 
-Odoo permanece como fuente de los datos operativos. PostgreSQL con PostGIS aloja los datos derivados y los índices espaciales que necesita la plataforma. `ProcesoSincronizacion` actualiza la base, `ApiAnalitica` la consulta para preparar el tablero y `MotorRecomendacion` utiliza esa misma información para generar recomendaciones.
+`BaseDatosAnalitica` proporciona un conjunto común de datos derivados e índices espaciales. Sincronización actualiza esos datos, la API los consulta para mostrar indicadores y el motor los utiliza para generar recomendaciones. Odoo se mantiene como fuente operativa.
 
-La base compartida reduce la infraestructura y permite que el tablero y el motor trabajen sobre el mismo conjunto de datos. La contrapartida es que los tres servicios dependen de su disponibilidad y deben coordinar los cambios del esquema. El diseño asigna permisos según las operaciones de cada servicio.
+Esta decisión reduce la infraestructura necesaria y facilita que el tablero y las recomendaciones utilicen la misma información. Requiere coordinar los cambios del esquema y delimitar los permisos de cada servicio. La disponibilidad de PostgreSQL también condiciona la operación de los tres microservicios.
 
-## Pestañas del archivo editable
+## Trazabilidad en el archivo editable
 
-| Pestaña | Qué documenta |
+| Pestaña | Contenido |
 |---|---|
-| **01 — Diagrama de despliegue UML** | Nodos, entornos de ejecución, artefactos, caminos de red y dependencias internas de `ApiAnalitica`. |
-| **02 — Trazabilidad arquitectónica** | Relaciones `«manifest»` entre los artefactos y los elementos lógicos que materializan. |
-| **03 — Interfaces lógicas UML** | Ensamblajes y dependencias entre componentes. El círculo representa la interfaz proporcionada y el gancho representa la requerida. |
+| **01 — Diagrama de despliegue UML** | Nodos, entornos, artefactos, componentes internos y caminos de comunicación. |
+| **02 — Trazabilidad arquitectónica** | Relaciones `«manifest»` entre artefactos y los elementos lógicos que materializan. |
+| **03 — Interfaces lógicas UML** | Dependencias y ensamblajes entre componentes. El círculo representa la interfaz proporcionada y el gancho la requerida. |
 | **04 — Matriz de interfaces** | Consumidores, proveedores, artefactos, puertos y controles asociados a las interfaces `I01` a `I07`. |
 
-## Variante con identidad corporativa
+## Variante de identidad corporativa
 
-El diagrama principal muestra la validación de tokens y la autorización por rol y territorio en `APIGateway`. La variante detalla el inicio de sesión con un Identity Server y Active Directory. La aplicación web usa OpenID Connect con código de autorización y PKCE. El proxy se comunica con el Identity Server por HTTPS en TCP `8443`, y el Identity Server consulta el directorio corporativo por LDAPS en TCP `636`. La variante conserva los tres microservicios y queda disponible para validar la integración con el entorno corporativo.
+El diagrama principal sitúa la validación de tokens y la autorización territorial en `APIGateway`. La variante documenta la infraestructura propuesta para el inicio de sesión corporativo. Usa OpenID Connect con código de autorización y PKCE, Identity Server en TCP `8443` y Active Directory mediante LDAPS en TCP `636`. El gateway obtiene las claves públicas para verificar los tokens. Esta variante conserva los tres microservicios de negocio y queda disponible para validar la integración con el entorno corporativo.
 
-[Ver el SVG de la variante de identidad](https://raw.githubusercontent.com/Jeank935/Velo/953c6cfdb2e780ae461ad6be9ab0d1f95f59dd8e/diagramas/despliegue/LojaGas-Despliegue-UML-Variante-Identidad.svg) · [Descargar la variante editable en Draw.io](https://raw.githubusercontent.com/Jeank935/Velo/953c6cfdb2e780ae461ad6be9ab0d1f95f59dd8e/diagramas/despliegue/LojaGas-Despliegue-UML-Variante-Identidad.drawio)
+[Ver el SVG de la variante de identidad corporativa](https://raw.githubusercontent.com/Jeank935/Velo/953c6cfdb2e780ae461ad6be9ab0d1f95f59dd8e/diagramas/despliegue/LojaGas-Despliegue-UML-Variante-Identidad.svg) · [Descargar la variante editable en Draw.io](https://raw.githubusercontent.com/Jeank935/Velo/953c6cfdb2e780ae461ad6be9ab0d1f95f59dd8e/diagramas/despliegue/LojaGas-Despliegue-UML-Variante-Identidad.drawio)
